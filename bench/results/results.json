@@ -1,0 +1,300 @@
+{
+  "generated_at": "2026-12-09T06:52:12Z",
+  "endpoint": "https://router.huggingface.co/v1/chat/completions",
+  "dataset_path": "bench/data/tasks_50.jsonl",
+  "dataset_size": 50,
+  "routine_count": 35,
+  "complex_count": 15,
+  "pricing_assumptions": {
+    "live_hf_router": {
+      "source": "Exact usage.cost returned per request by https://router.huggingface.co/v1/chat/completions",
+      "observed_reference_rates_usd_per_1m": {
+        "meta-llama/Llama-3.3-70B-Instruct": {
+          "input": 0.72,
+          "cached_input": 0.36,
+          "output": 0.72
+        },
+        "Qwen/Qwen2.5-72B-Instruct": {
+          "input": 0.36,
+          "cached_input": 0.18,
+          "output": 0.4
+        },
+        "meta-llama/Llama-3.1-8B-Instruct": {
+          "input": 0.05,
+          "cached_input": 0.025,
+          "output": 0.08
+        }
+      }
+    },
+    "enterprise_normalized_equivalent": {
+      "description": "Normalized cloud API list-price equivalent applied to exact live token counts (90% prompt-cache read discount)",
+      "rates_usd_per_1m": {
+        "meta-llama/Llama-3.3-70B-Instruct": {
+          "input": 3.0,
+          "cached_input": 0.3,
+          "output": 15.0
+        },
+        "Qwen/Qwen2.5-72B-Instruct": {
+          "input": 2.5,
+          "cached_input": 0.25,
+          "output": 10.0
+        },
+        "meta-llama/Llama-3.1-8B-Instruct": {
+          "input": 0.25,
+          "cached_input": 0.025,
+          "output": 1.25
+        }
+      }
+    }
+  },
+  "stages": [
+    {
+      "stage_id": "stage_0_baseline",
+      "stage_name": "Stage 0 \u2014 Slow Expensive Baseline",
+      "description": "Sequential (c=1), full uncached ~3.2k-token handbook with dynamic header on Llama-3.3-70B-Instruct.",
+      "task_count": 50,
+      "concurrency": 1,
+      "models_used": {
+        "meta-llama/Llama-3.3-70B-Instruct": 50
+      },
+      "total_live_hf_cost_usd": 0.112409,
+      "cost_per_request_hf_usd": 0.0022482,
+      "cost_reduction_vs_baseline_hf": 1.0,
+      "total_enterprise_cost_usd": 0.71178,
+      "cost_per_request_enterprise_usd": 0.0142356,
+      "cost_reduction_vs_baseline_enterprise": 1.0,
+      "wall_clock_seconds": 112.521,
+      "throughput_rps": 0.444,
+      "wall_clock_speedup_vs_baseline": 1.0,
+      "latency_avg_ms": 2250.0,
+      "latency_p50_ms": 1748.3,
+      "latency_p95_ms": 5264.9,
+      "total_prompt_tokens": 208800,
+      "total_cached_tokens": 0,
+      "cache_hit_token_pct": 0.0,
+      "total_completion_tokens": 5692,
+      "avg_prompt_tokens": 4176.0,
+      "schema_validity_pct": 100.0,
+      "accuracy_pct": 88.0,
+      "routine_accuracy_pct": 91.43,
+      "complex_accuracy_pct": 80.0,
+      "accuracy_delta_pp": 0.0,
+      "fast_tier_pct": 0.0,
+      "escalation_count": 0,
+      "gate": {
+        "status": "BASELINE",
+        "exit_code": 0,
+        "reasons": [
+          "Baseline established at 88.0% exact accuracy."
+        ]
+      }
+    },
+    {
+      "stage_id": "stage_1_prefix_cache_compact",
+      "stage_name": "Stage 1 \u2014 Prefix Caching + Compact Retrieval",
+      "description": "Sequential (c=1), static canonical prefix + deterministic policy section retrieval on Llama-3.3-70B-Instruct.",
+      "task_count": 50,
+      "concurrency": 1,
+      "models_used": {
+        "meta-llama/Llama-3.3-70B-Instruct": 50
+      },
+      "total_live_hf_cost_usd": 0.032762,
+      "cost_per_request_hf_usd": 0.0006552,
+      "cost_reduction_vs_baseline_hf": 3.43,
+      "total_enterprise_cost_usd": 0.222973,
+      "cost_per_request_enterprise_usd": 0.0044595,
+      "cost_reduction_vs_baseline_enterprise": 3.19,
+      "wall_clock_seconds": 80.893,
+      "throughput_rps": 0.618,
+      "wall_clock_speedup_vs_baseline": 1.39,
+      "latency_avg_ms": 1617.5,
+      "latency_p50_ms": 1018.6,
+      "latency_p95_ms": 3981.5,
+      "total_prompt_tokens": 53898,
+      "total_cached_tokens": 7232,
+      "cache_hit_token_pct": 13.42,
+      "total_completion_tokens": 5387,
+      "avg_prompt_tokens": 1078.0,
+      "schema_validity_pct": 100.0,
+      "accuracy_pct": 90.0,
+      "routine_accuracy_pct": 94.29,
+      "complex_accuracy_pct": 80.0,
+      "accuracy_delta_pp": 2.0,
+      "fast_tier_pct": 0.0,
+      "escalation_count": 0,
+      "gate": {
+        "status": "PASS",
+        "exit_code": 0,
+        "reasons": [
+          "Accuracy 90.0% (+2.0 pp vs baseline), schema validity 100.0%, live cost reduction 3.43x."
+        ]
+      }
+    },
+    {
+      "stage_id": "stage_2_async_batching",
+      "stage_name": "Stage 2 \u2014 Async Concurrent Batching",
+      "description": "Domain-grouped async micro-batching (c=10) + Stage 1 prefix caching & compact retrieval on Llama-3.3-70B-Instruct.",
+      "task_count": 50,
+      "concurrency": 10,
+      "models_used": {
+        "meta-llama/Llama-3.3-70B-Instruct": 50
+      },
+      "total_live_hf_cost_usd": 0.034511,
+      "cost_per_request_hf_usd": 0.0006902,
+      "cost_reduction_vs_baseline_hf": 3.26,
+      "total_enterprise_cost_usd": 0.184571,
+      "cost_per_request_enterprise_usd": 0.0036914,
+      "cost_reduction_vs_baseline_enterprise": 3.86,
+      "wall_clock_seconds": 9.762,
+      "throughput_rps": 5.122,
+      "wall_clock_speedup_vs_baseline": 11.53,
+      "latency_avg_ms": 1604.5,
+      "latency_p50_ms": 1541.8,
+      "latency_p95_ms": 3351.8,
+      "total_prompt_tokens": 53638,
+      "total_cached_tokens": 21216,
+      "cache_hit_token_pct": 39.55,
+      "total_completion_tokens": 5396,
+      "avg_prompt_tokens": 1072.8,
+      "schema_validity_pct": 100.0,
+      "accuracy_pct": 88.0,
+      "routine_accuracy_pct": 94.29,
+      "complex_accuracy_pct": 73.33,
+      "accuracy_delta_pp": 0.0,
+      "fast_tier_pct": 0.0,
+      "escalation_count": 0,
+      "gate": {
+        "status": "PASS",
+        "exit_code": 0,
+        "reasons": [
+          "Accuracy 88.0% (+0.0 pp vs baseline), schema validity 100.0%, live cost reduction 3.26x."
+        ]
+      }
+    },
+    {
+      "stage_id": "stage_3_complexity_routing",
+      "stage_name": "Stage 3 \u2014 Complexity Routing + Escalation",
+      "description": "Sequential (c=1), compact prefix + deterministic complexity router (Llama-3.1-8B routine / Llama-3.3-70B complex) + 1x schema/invariant escalation.",
+      "task_count": 50,
+      "concurrency": 1,
+      "models_used": {
+        "meta-llama/Llama-3.1-8B-Instruct": 35,
+        "meta-llama/Llama-3.3-70B-Instruct": 15
+      },
+      "total_live_hf_cost_usd": 0.012334,
+      "cost_per_request_hf_usd": 0.0002467,
+      "cost_reduction_vs_baseline_hf": 9.11,
+      "total_enterprise_cost_usd": 0.079857,
+      "cost_per_request_enterprise_usd": 0.0015971,
+      "cost_reduction_vs_baseline_enterprise": 8.91,
+      "wall_clock_seconds": 55.96,
+      "throughput_rps": 0.893,
+      "wall_clock_speedup_vs_baseline": 2.01,
+      "latency_avg_ms": 1118.8,
+      "latency_p50_ms": 743.3,
+      "latency_p95_ms": 2716.8,
+      "total_prompt_tokens": 54074,
+      "total_cached_tokens": 21200,
+      "cache_hit_token_pct": 39.21,
+      "total_completion_tokens": 5367,
+      "avg_prompt_tokens": 1081.5,
+      "schema_validity_pct": 100.0,
+      "accuracy_pct": 84.0,
+      "routine_accuracy_pct": 88.57,
+      "complex_accuracy_pct": 73.33,
+      "accuracy_delta_pp": -4.0,
+      "fast_tier_pct": 70.0,
+      "escalation_count": 0,
+      "gate": {
+        "status": "FAIL_QUALITY_REGRESSION",
+        "exit_code": 1,
+        "reasons": [
+          "Eval accuracy regressed by -4.0 pp (84.0% vs baseline 88.0%, max allowed drop 0.0 pp)."
+        ]
+      }
+    },
+    {
+      "stage_id": "stage_4_full_sprint",
+      "stage_name": "Stage 4 \u2014 Full Combined Sprint",
+      "description": "Prefix caching + compact policy retrieval + async micro-batching (c=10) + complexity routing (Llama-3.1-8B routine / Qwen2.5-72B complex) + 1x schema/invariant escalation.",
+      "task_count": 50,
+      "concurrency": 10,
+      "models_used": {
+        "meta-llama/Llama-3.1-8B-Instruct": 35,
+        "Qwen/Qwen2.5-72B-Instruct": 15
+      },
+      "total_live_hf_cost_usd": 0.009287,
+      "cost_per_request_hf_usd": 0.0001857,
+      "cost_reduction_vs_baseline_hf": 12.1,
+      "total_enterprise_cost_usd": 0.075384,
+      "cost_per_request_enterprise_usd": 0.0015077,
+      "cost_reduction_vs_baseline_enterprise": 9.44,
+      "wall_clock_seconds": 10.545,
+      "throughput_rps": 4.742,
+      "wall_clock_speedup_vs_baseline": 10.67,
+      "latency_avg_ms": 1778.0,
+      "latency_p50_ms": 884.5,
+      "latency_p95_ms": 4464.4,
+      "total_prompt_tokens": 54947,
+      "total_cached_tokens": 20992,
+      "cache_hit_token_pct": 38.2,
+      "total_completion_tokens": 5517,
+      "avg_prompt_tokens": 1098.9,
+      "schema_validity_pct": 100.0,
+      "accuracy_pct": 92.0,
+      "routine_accuracy_pct": 88.57,
+      "complex_accuracy_pct": 100.0,
+      "accuracy_delta_pp": 4.0,
+      "fast_tier_pct": 70.0,
+      "escalation_count": 0,
+      "gate": {
+        "status": "PASS",
+        "exit_code": 0,
+        "reasons": [
+          "Accuracy 92.0% (+4.0 pp vs baseline), schema validity 100.0%, live cost reduction 12.10x."
+        ]
+      }
+    },
+    {
+      "stage_id": "stage_4b_unchecked_8b",
+      "stage_name": "Stage 4b \u2014 Unchecked 8B-Only (Rejected Control)",
+      "description": "Deliberate over-optimization: routes 100% of tasks to Llama-3.1-8B-Instruct with escalation disabled; proves CI rejects accuracy regression.",
+      "task_count": 50,
+      "concurrency": 10,
+      "models_used": {
+        "meta-llama/Llama-3.1-8B-Instruct": 50
+      },
+      "total_live_hf_cost_usd": 0.00242,
+      "cost_per_request_hf_usd": 4.84e-05,
+      "cost_reduction_vs_baseline_hf": 46.46,
+      "total_enterprise_cost_usd": 0.013852,
+      "cost_per_request_enterprise_usd": 0.000277,
+      "cost_reduction_vs_baseline_enterprise": 51.39,
+      "wall_clock_seconds": 3.826,
+      "throughput_rps": 13.07,
+      "wall_clock_speedup_vs_baseline": 29.41,
+      "latency_avg_ms": 690.7,
+      "latency_p50_ms": 661.5,
+      "latency_p95_ms": 910.5,
+      "total_prompt_tokens": 54193,
+      "total_cached_tokens": 29184,
+      "cache_hit_token_pct": 53.85,
+      "total_completion_tokens": 5496,
+      "avg_prompt_tokens": 1083.9,
+      "schema_validity_pct": 98.0,
+      "accuracy_pct": 80.0,
+      "routine_accuracy_pct": 88.57,
+      "complex_accuracy_pct": 60.0,
+      "accuracy_delta_pp": -8.0,
+      "fast_tier_pct": 100.0,
+      "escalation_count": 0,
+      "gate": {
+        "status": "FAIL_QUALITY_REGRESSION",
+        "exit_code": 1,
+        "reasons": [
+          "Eval accuracy regressed by -8.0 pp (80.0% vs baseline 88.0%, max allowed drop 0.0 pp)."
+        ]
+      }
+    }
+  ]
+}

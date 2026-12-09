@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-and-sprint-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          version: "latest"
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: uv sync --extra dev
+
+      - name: Lint with ruff
+        run: uv run ruff check src tests bench
+
+      - name: Run unit and integration test suite (offline, zero secrets)
+        run: uv run pytest -v
+
+      - name: Print live sprint scorecard summary
+        run: uv run cost-sprint summary
+
+      - name: Verify CI gate PASS on Stage 4 full sprint (MUST exit 0, >=10x cost cut, zero eval drop)
+        run: uv run cost-sprint gate --stage stage_4_full_sprint --min-cost-cut 10.0 --max-drop-pp 0.0
+
+      - name: Verify CI gate REJECTS Stage 4b unchecked 8B-only regression (MUST exit 1)
+        run: |
+          set +e
+          uv run cost-sprint gate --stage stage_4b_unchecked_8b --max-drop-pp 0.0
+          CODE=$?
+          set -e
+          echo "stage_4b_unchecked_8b gate exit code: $CODE"
+          test "$CODE" -eq 1
