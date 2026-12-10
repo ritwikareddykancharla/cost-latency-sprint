@@ -15,7 +15,7 @@ uv run cost-sprint summary --results bench/results/results.json
 
 ### `cost-sprint gate`
 
-Runs the deterministic CI quality and cost gate for a single stage against `stage_0_baseline`.
+Runs the deterministic offline CI quality and cost gate for a single stage by replaying recorded metrics from `bench/results/results.json` against `stage_0_baseline` (zero live LLM calls in PR CI).
 
 ```bash
 uv run cost-sprint gate --stage stage_4_full_sprint --min-cost-cut 10.0 --max-drop-pp 0.0
@@ -71,15 +71,23 @@ Returns service health and artifact availability.
 
 ### `GET /`
 
-Serves the interactive static dashboard (`ui/index.html`).
+Serves the interactive Warm Paper Editorial Blueprint dashboard (`ui/index.html`). All frontend fetches use strictly relative paths (`./data/results.json`, `./data/traces.json`, `./architecture.svg`, `./architecture.excalidraw`), so the exact same `ui/` directory works identically on local FastAPI and static AWS CloudFront/S3 hosting.
 
-### `GET /doc/architecture.svg`
+### `GET /architecture.svg` · `GET /doc/architecture.svg`
 
 Serves the rendered Excalidraw architecture SVG (`doc/architecture.svg`).
 
-### `GET /api/results`
+### `GET /architecture.excalidraw`
 
-Returns the complete `SprintResults` payload (all 6 stages, exact live HF Router costs, enterprise normalized equivalents, cache hit rates, latency p50/p95, accuracy splits, and gate verdicts).
+Serves the editable Excalidraw architecture JSON (`doc/architecture.excalidraw`).
+
+### `GET /data/results.json` · `GET /api/results`
+
+Returns the complete `SprintResults` payload (all 6 stages, exact live HF Router costs, 3-tier normalized enterprise equivalents, cache hit rates, latency p50/p95, accuracy splits, and gate verdicts).
+
+### `GET /data/traces.json`
+
+Serves the static 50-task + 300-trace JSON bundle (`ui/data/traces.json`) consumed by the static UI workbench.
 
 ### `GET /api/stages/{stage_id}`
 
@@ -112,7 +120,7 @@ Re-evaluates the CI gate with custom thresholds and projects monthly live HF Rou
 }
 ```
 
-**Response:**
+**Response (exact output from recorded `bench/results/results.json` at 1,000,000 req/mo):**
 ```json
 {
   "stage_id": "stage_4_full_sprint",
@@ -121,13 +129,15 @@ Re-evaluates the CI gate with custom thresholds and projects monthly live HF Rou
   "verdict": {
     "status": "PASS",
     "exit_code": 0,
-    "reasons": ["..."]
+    "reasons": [
+      "Accuracy 92.0% (+4.0 pp vs baseline), schema validity 100.0%, live cost reduction 12.10x."
+    ]
   },
-  "monthly_hf_baseline_usd": 2248.0,
-  "monthly_hf_stage_usd": 175.0,
-  "monthly_hf_savings_usd": 2073.0,
-  "monthly_enterprise_baseline_usd": 11000.0,
-  "monthly_enterprise_stage_usd": 800.0,
-  "monthly_enterprise_savings_usd": 10200.0
+  "monthly_hf_baseline_usd": 2248.2,
+  "monthly_hf_stage_usd": 185.7,
+  "monthly_hf_savings_usd": 2062.5,
+  "monthly_enterprise_baseline_usd": 14235.6,
+  "monthly_enterprise_stage_usd": 1507.7,
+  "monthly_enterprise_savings_usd": 12727.9
 }
 ```

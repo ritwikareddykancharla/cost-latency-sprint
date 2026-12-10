@@ -27,7 +27,13 @@ jobs:
         run: uv sync --extra dev
 
       - name: Lint with ruff
-        run: uv run ruff check src tests bench
+        run: uv run ruff check src tests bench doc/make_architecture.py
+
+      - name: Verify static UI data and diagram copies match source artifacts
+        run: |
+          cmp -s bench/results/results.json ui/data/results.json
+          cmp -s doc/architecture.svg ui/architecture.svg
+          cmp -s doc/architecture.excalidraw ui/architecture.excalidraw
 
       - name: Run unit and integration test suite (offline, zero secrets)
         run: uv run pytest -v
@@ -35,10 +41,10 @@ jobs:
       - name: Print live sprint scorecard summary
         run: uv run cost-sprint summary
 
-      - name: Verify CI gate PASS on Stage 4 full sprint (MUST exit 0, >=10x cost cut, zero eval drop)
+      - name: Recorded-results replay gate PASS on Stage 4 full sprint (MUST exit 0, >=10x cost cut, zero eval drop)
         run: uv run cost-sprint gate --stage stage_4_full_sprint --min-cost-cut 10.0 --max-drop-pp 0.0
 
-      - name: Verify CI gate REJECTS Stage 4b unchecked 8B-only regression (MUST exit 1)
+      - name: Recorded-results replay gate REJECTS Stage 4b unchecked 8B-only regression (MUST exit 1)
         run: |
           set +e
           uv run cost-sprint gate --stage stage_4b_unchecked_8b --max-drop-pp 0.0

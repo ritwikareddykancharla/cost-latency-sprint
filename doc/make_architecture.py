@@ -53,7 +53,7 @@ def main() -> None:
         310,
         210,
         130,
-        "Enterprise Handbook\n6 Policy Chapters (~3.2k tok)\nTriage · Billing · SLA\nRefunds · Compliance · Legal",
+        "Enterprise Handbook\n6 Policy Chapters (~4.0k tok)\nTriage · Billing · SLA\nRefunds · Compliance · Legal",
         bg=BG_GRAY,
         size=14,
     )

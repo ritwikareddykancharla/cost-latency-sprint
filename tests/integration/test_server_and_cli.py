@@ -139,6 +139,16 @@ def test_fastapi_dashboard_and_api_endpoints(tmp_path: Path) -> None:
 
     assert client.get("/health").json()["status"] == "ok"
     assert client.get("/").status_code == 200
+    assert client.get("/architecture.svg").status_code == 200
+    assert client.get("/architecture.excalidraw").status_code == 200
+
+    static_res = client.get("/data/results.json")
+    assert static_res.status_code == 200
+    assert len(static_res.json()["stages"]) == 3
+
+    static_traces = client.get("/data/traces.json")
+    assert static_traces.status_code == 200
+    assert len(static_traces.json()["traces"]) == 1
 
     res = client.get("/api/results")
     assert res.status_code == 200

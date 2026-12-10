@@ -1,448 +1,1774 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cost &amp; Latency Sprint — Live Optimization Dashboard</title>
+  <title>Cost &amp; Latency Sprint — 12.10× Lower LLM Cost with a Blocking CI Quality Gate</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0b1020;
-      --panel: #121a2f;
-      --panel-2: #17213b;
-      --border: #253358;
-      --text: #e6edf7;
-      --muted: #93a4c4;
-      --accent: #38bdf8;
-      --green: #22c55e;
-      --amber: #f59e0b;
-      --red: #ef4444;
-      --violet: #a78bfa;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --bg-paper: #FAF7F2;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F1EDE4;
+      --bg-code: #0F172A;
+      --text-code: #F1F5F9;
+      --ink: #0F172A;
+      --ink-muted: #475569;
+      --border: #0F172A;
+      --shadow: 4px 4px 0px #0F172A;
+      --shadow-sm: 2px 2px 0px #0F172A;
+      --slate: #1E293B;
+      --slate-soft: #E2E8F0;
+      --accent: #B45309;
+      --accent-bright: #D97706;
+      --accent-soft: #FEF3C7;
+      --teal: #0F766E;
+      --teal-soft: #CCFBF1;
+      --pass: #059669;
+      --pass-soft: #D1FAE5;
+      --fail: #DC2626;
+      --fail-soft: #FEE2E2;
+      --violet: #6D28D9;
+      --violet-soft: #F3E8FF;
+      --dot-color: rgba(15, 23, 42, 0.12);
     }
-    * { box-sizing: border-box; }
+
+    [data-theme="dark"] {
+      --bg-paper: #0E1117;
+      --bg-card: #161B22;
+      --bg-subtle: #1F2630;
+      --bg-code: #090C10;
+      --text-code: #E2E8F0;
+      --ink: #F1F5F9;
+      --ink-muted: #94A3B8;
+      --border: #475569;
+      --shadow: 4px 4px 0px #000000;
+      --shadow-sm: 2px 2px 0px #000000;
+      --slate: #CBD5E1;
+      --slate-soft: #1E293B;
+      --accent: #F59E0B;
+      --accent-bright: #FBBF24;
+      --accent-soft: #451A03;
+      --teal: #2DD4BF;
+      --teal-soft: #134E4A;
+      --pass: #34D399;
+      --pass-soft: #064E3B;
+      --fail: #F87171;
+      --fail-soft: #450A0A;
+      --violet: #C4B5FD;
+      --violet-soft: #2E1065;
+      --dot-color: rgba(255, 255, 255, 0.07);
+    }
+
+    html { scroll-behavior: smooth; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
-      margin: 0;
-      font-family: var(--sans);
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
+      font-family: "Schibsted Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-paper);
+      background-image: radial-gradient(var(--dot-color) 1.25px, transparent 1.25px);
+      background-size: 20px 20px;
+      color: var(--ink);
+      line-height: 1.62;
+      padding-bottom: 5rem;
+      -webkit-font-smoothing: antialiased;
     }
-    header {
-      padding: 24px 32px;
-      border-bottom: 1px solid var(--border);
-      background: linear-gradient(180deg, #111932 0%, #0b1020 100%);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 16px;
-    }
-    h1 { margin: 0; font-size: 1.45rem; letter-spacing: -0.02em; }
-    .subtitle { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
-    .meta-pill {
-      font-family: var(--mono);
-      font-size: 0.78rem;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      padding: 6px 12px;
-      border-radius: 999px;
-      color: var(--accent);
-    }
-    main { max-width: 1380px; margin: 0 auto; padding: 24px 28px 64px; }
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 16px;
-      margin-bottom: 24px;
-    }
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px 20px;
-    }
-    .kpi-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
-    .kpi-value { font-size: 1.75rem; font-weight: 700; font-family: var(--mono); margin: 6px 0 4px; }
-    .kpi-sub { font-size: 0.82rem; color: var(--muted); }
-    .green { color: var(--green); }
-    .red { color: var(--red); }
-    .amber { color: var(--amber); }
-    .accent { color: var(--accent); }
-    .section-title {
-      font-size: 1.05rem;
-      margin: 28px 0 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
-    th, td {
-      text-align: left;
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--border);
-      white-space: nowrap;
-    }
-    th { color: var(--muted); font-weight: 600; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.04em; }
-    td.num, th.num { text-align: right; font-family: var(--mono); }
-    tr.row-pass { background: rgba(34, 197, 94, 0.05); }
-    tr.row-fail { background: rgba(239, 68, 68, 0.08); }
-    .badge {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-family: var(--mono);
-      font-size: 0.72rem;
-      font-weight: 600;
-    }
-    .b-pass { background: rgba(34, 197, 94, 0.18); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.4); }
-    .b-base { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35); }
-    .b-fail { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45); }
-    .b-warn { background: rgba(245, 158, 11, 0.2); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.45); }
 
-    .charts-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
-      gap: 16px;
-      margin-top: 16px;
-    }
-    .bar-row { margin-bottom: 12px; }
-    .bar-header { display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 4px; }
-    .bar-track { height: 14px; background: var(--panel-2); border-radius: 7px; overflow: hidden; }
-    .bar-fill { height: 100%; border-radius: 7px; transition: width 0.4s ease; }
+    .serif { font-family: "Newsreader", Georgia, serif; }
+    .mono { font-family: "Martian Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+    .container { max-width: 1260px; margin: 0 auto; padding: 0 1.5rem; }
 
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: flex-end;
-      margin-bottom: 14px;
+    /* Topbar & Sticky TOC */
+    .topbar {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--bg-paper); border-bottom: 2px solid var(--border); padding: 0.75rem 0;
     }
-    .ctrl { display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; color: var(--muted); }
-    select, input, button {
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-family: var(--mono);
-      font-size: 0.82rem;
+    .topbar-inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    .brand {
+      display: flex; align-items: center; gap: 0.65rem;
+      font-weight: 800; font-size: 1.08rem; letter-spacing: -0.02em; text-decoration: none; color: var(--ink);
     }
-    button {
-      background: #1d4ed8;
-      border-color: #3b82f6;
-      cursor: pointer;
-      font-weight: 600;
+    .brand-badge {
+      background: #B45309; color: #FFFFFF; font-family: "Martian Mono", monospace;
+      font-size: 0.68rem; padding: 0.22rem 0.52rem; border: 2px solid var(--border); box-shadow: var(--shadow-sm); font-weight: 700;
     }
-    button:hover { background: #2563eb; }
-    .sim-output {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 12px;
-      margin-top: 12px;
-      padding: 14px;
-      background: var(--panel-2);
-      border-radius: 10px;
-      border: 1px solid var(--border);
+    [data-theme="dark"] .brand-badge { background: #F59E0B; color: #0F172A; }
+    .nav-links { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+
+    .btn {
+      font-family: "Schibsted Grotesk", sans-serif; font-weight: 700; font-size: 0.82rem;
+      padding: 0.46rem 0.86rem; border: 2px solid var(--border); background: var(--bg-card); color: var(--ink);
+      box-shadow: var(--shadow-sm); cursor: pointer; text-decoration: none;
+      transition: transform 0.1s ease, box-shadow 0.1s ease; display: inline-flex; align-items: center; gap: 0.4rem; white-space: nowrap;
     }
-    .arch-box {
-      background: #ffffff;
-      border-radius: 12px;
-      padding: 16px;
-      text-align: center;
-      overflow-x: auto;
+    .btn:hover { transform: translate(-1px, -1px); box-shadow: var(--shadow); }
+    .btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0px var(--border); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-ochre { background: #B45309; color: #FFFFFF; }
+    [data-theme="dark"] .btn-ochre { background: #F59E0B; color: #0F172A; }
+    .btn-slate { background: #0F172A; color: #FFFFFF; }
+    [data-theme="dark"] .btn-slate { background: #E2E8F0; color: #0F172A; }
+    .btn-pass { background: var(--pass); color: #FFFFFF; }
+    .btn-fail { background: var(--fail); color: #FFFFFF; }
+    .btn-secondary { background: var(--bg-subtle); }
+
+    .sticky-toc {
+      position: sticky; top: 56px; z-index: 90;
+      background: var(--bg-subtle); border-bottom: 2px solid var(--border); padding: 0.5rem 0;
     }
-    .arch-box img { max-width: 100%; height: auto; }
-    .trace-scroll { max-height: 460px; overflow-y: auto; }
-    code { font-family: var(--mono); font-size: 0.82em; }
+    .sticky-toc-inner { display: flex; align-items: center; gap: 0.42rem; overflow-x: auto; }
+    .toc-label { font-family: "Martian Mono", monospace; font-size: 0.66rem; font-weight: 700; text-transform: uppercase; color: var(--ink-muted); white-space: nowrap; margin-right: 0.2rem; }
+    .toc-chip {
+      font-family: "Martian Mono", monospace; font-size: 0.68rem; font-weight: 700;
+      padding: 0.3rem 0.6rem; border: 2px solid var(--border); background: var(--bg-card); color: var(--ink);
+      text-decoration: none; white-space: nowrap; box-shadow: var(--shadow-sm);
+    }
+    .toc-chip:hover { background: #B45309; color: #FFFFFF; }
+    [data-theme="dark"] .toc-chip:hover { background: #F59E0B; color: #0F172A; }
+
+    /* Hero */
+    .hero { padding: 2.3rem 0 2rem; border-bottom: 2px solid var(--border); }
+    .hero-top-row { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .eyebrow {
+      display: inline-flex; align-items: center; font-family: "Martian Mono", monospace; font-size: 0.7rem; font-weight: 700;
+      text-transform: uppercase; padding: 0.28rem 0.68rem; background: var(--accent-soft); color: var(--accent);
+      border: 2px solid var(--border); box-shadow: var(--shadow-sm);
+    }
+    .runtime-pill {
+      display: inline-flex; align-items: center; gap: 0.45rem; font-family: "Martian Mono", monospace; font-size: 0.69rem; font-weight: 600;
+      padding: 0.28rem 0.68rem; background: var(--bg-card); color: var(--ink); border: 2px solid var(--border); box-shadow: var(--shadow-sm);
+    }
+    .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--pass); display: inline-block; }
+    h1 { font-size: clamp(1.95rem, 3.4vw, 2.75rem); font-weight: 800; line-height: 1.12; letter-spacing: -0.03em; margin-bottom: 0.85rem; max-width: 28ch; }
+    .hero-sub { font-family: "Newsreader", Georgia, serif; font-size: clamp(1.1rem, 1.75vw, 1.28rem); line-height: 1.6; color: var(--ink-muted); max-width: 72ch; margin-bottom: 1.25rem; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 1.4rem; }
+
+    .card { background: var(--bg-card); border: 2px solid var(--border); box-shadow: var(--shadow); padding: 1.25rem; }
+    .kpi-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+    .kpi-card { padding: 1rem 1.15rem; border-top: 5px solid var(--accent); }
+    .kpi-val { font-family: "Martian Mono", monospace; font-size: 1.38rem; font-weight: 700; }
+    .kpi-label { font-size: 0.84rem; font-weight: 700; margin-top: 0.22rem; }
+    .kpi-sub { font-family: "Martian Mono", monospace; font-size: 0.67rem; color: var(--ink-muted); margin-top: 0.25rem; line-height: 1.45; }
+
+    .pipeline-bar {
+      margin-top: 1.2rem; background: var(--bg-code); color: var(--text-code); border: 2px solid var(--border); box-shadow: var(--shadow);
+      padding: 0.82rem 1.1rem; display: flex; align-items: center; justify-content: space-between; gap: 0.55rem; flex-wrap: wrap;
+    }
+    .pipe-step { display: inline-flex; align-items: center; gap: 0.4rem; font-family: "Martian Mono", monospace; font-size: 0.7rem; font-weight: 600; }
+    .pipe-num { background: #D97706; color: #0F172A; padding: 0.1rem 0.36rem; font-weight: 700; font-size: 0.64rem; }
+    .pipe-arrow { color: #F59E0B; font-weight: 800; }
+
+    .story-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-top: 1.2rem; }
+
+    /* Sections */
+    .section { padding: 2.5rem 0 0.6rem; }
+    .section-kicker { font-family: "Martian Mono", monospace; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--accent); margin-bottom: 0.3rem; }
+    h2 { font-size: clamp(1.42rem, 2.5vw, 1.9rem); font-weight: 800; letter-spacing: -0.025em; margin-bottom: 0.55rem; }
+    .section-intro { font-family: "Newsreader", Georgia, serif; font-size: 1.08rem; color: var(--ink-muted); max-width: 74ch; margin-bottom: 1.25rem; }
+
+    .tag {
+      display: inline-block; font-family: "Martian Mono", monospace; font-size: 0.65rem; font-weight: 700;
+      padding: 0.18rem 0.46rem; border: 1.5px solid var(--border); text-transform: uppercase;
+    }
+    .tag-ochre { background: var(--accent-soft); color: var(--accent); }
+    .tag-slate { background: var(--slate-soft); color: var(--slate); }
+    .tag-teal { background: var(--teal-soft); color: var(--teal); }
+    .tag-pass { background: var(--pass-soft); color: var(--pass); }
+    .tag-fail { background: var(--fail-soft); color: var(--fail); }
+    .tag-violet { background: var(--violet-soft); color: var(--violet); }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+    .problem-card {
+      background: var(--bg-card); border: 2px solid var(--border); box-shadow: var(--shadow);
+      padding: 1.15rem; border-top: 5px solid var(--slate); display: flex; flex-direction: column; justify-content: space-between; gap: 0.8rem;
+    }
+    .problem-card h3 { font-size: 1.02rem; font-weight: 800; margin: 0.45rem 0 0.35rem; }
+    .problem-card p { font-size: 0.88rem; color: var(--ink-muted); }
+    .problem-stat { font-family: "Martian Mono", monospace; font-size: 0.69rem; font-weight: 700; padding: 0.38rem 0.58rem; background: var(--bg-subtle); border: 1.5px solid var(--border); }
+
+    /* Interactive Viewer & Excalidraw */
+    .arch-toolbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.7rem; flex-wrap: wrap;
+      background: var(--bg-subtle); border: 2px solid var(--border); border-bottom: none; padding: 0.65rem 0.9rem;
+    }
+    .tab-group { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+    .tab-btn {
+      font-family: "Martian Mono", monospace; font-size: 0.7rem; font-weight: 700;
+      padding: 0.38rem 0.7rem; border: 2px solid var(--border); background: var(--bg-card); color: var(--ink);
+      cursor: pointer; box-shadow: var(--shadow-sm);
+    }
+    .tab-btn.active { background: #B45309; color: #FFFFFF; }
+    [data-theme="dark"] .tab-btn.active { background: #F59E0B; color: #0F172A; }
+    .tab-btn.stage-fail.active { background: var(--fail); color: #FFFFFF; }
+
+    .arch-viewport {
+      background: #FFFDF7; border: 2px solid var(--border); box-shadow: var(--shadow);
+      overflow: auto; padding: 1rem;
+    }
+    .arch-img { display: block; width: 100%; max-width: 1220px; height: auto; transform-origin: top left; transition: transform 0.15s ease; }
+
+    .stepper-bar {
+      display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap;
+      padding: 0.65rem 0.9rem; background: var(--bg-card); border-left: 2px solid var(--border); border-right: 2px solid var(--border);
+      border-bottom: 2px solid var(--border);
+    }
+    .stage-callout {
+      padding: 0.85rem 1.05rem; background: var(--bg-subtle); border: 2px solid var(--border); border-top: none;
+      box-shadow: var(--shadow); display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;
+    }
+    .stage-callout.callout-fail { background: var(--fail-soft); }
+    .stage-callout.callout-pass { background: var(--pass-soft); }
+
+    /* SVG Pulse Animations */
+    @keyframes dashFlow {
+      from { stroke-dashoffset: 36; }
+      to { stroke-dashoffset: 0; }
+    }
+    .flow-active {
+      stroke-dasharray: 8 6;
+      animation: dashFlow 0.9s linear infinite;
+    }
+    .flow-paused { animation-play-state: paused !important; }
+    @keyframes pulsePop {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+    .gate-alert-blink { animation: pulsePop 1.1s ease-in-out infinite; }
+
+    /* Workbench & Calculator */
+    label.field-label { display: block; font-family: "Martian Mono", monospace; font-size: 0.67rem; font-weight: 700; text-transform: uppercase; margin-bottom: 0.3rem; color: var(--ink-muted); }
+    select, input[type="text"], input[type="number"] {
+      width: 100%; font-family: "Schibsted Grotesk", sans-serif; font-size: 0.86rem;
+      padding: 0.5rem 0.68rem; border: 2px solid var(--border); background: var(--bg-card); color: var(--ink);
+    }
+    input[type="range"] { width: 100%; accent-color: #B45309; cursor: pointer; }
+    .wb-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 1rem; align-items: start; }
+    .compare-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.85rem; margin-top: 0.9rem; }
+    .compare-col { border: 2px solid var(--border); background: var(--bg-subtle); padding: 0.85rem; display: flex; flex-direction: column; gap: 0.45rem; }
+    .compare-col.col-pass { border-top: 5px solid var(--pass); }
+    .compare-col.col-base { border-top: 5px solid #64748B; }
+    .compare-col.col-fail { border-top: 5px solid var(--fail); }
+
+    .kv-box { background: var(--bg-subtle); border: 1.5px solid var(--border); padding: 0.55rem 0.7rem; }
+    .kv-k { font-family: "Martian Mono", monospace; font-size: 0.63rem; color: var(--ink-muted); text-transform: uppercase; }
+    .kv-v { font-family: "Martian Mono", monospace; font-size: 0.82rem; font-weight: 700; margin-top: 0.14rem; word-break: break-word; }
+
+    .field-diff-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 0.35rem;
+      font-family: "Martian Mono", monospace; font-size: 0.67rem; padding: 0.24rem 0.42rem;
+      border: 1px solid var(--border); background: var(--bg-card);
+    }
+    .field-diff-row.mismatch { background: var(--fail-soft); color: var(--fail); font-weight: 700; }
+
+    .matrix-dot {
+      display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 20px;
+      font-family: "Martian Mono", monospace; font-size: 0.62rem; font-weight: 700; border: 1.5px solid var(--border);
+    }
+    .dot-ok { background: var(--pass-soft); color: var(--pass); }
+    .dot-err { background: var(--fail-soft); color: var(--fail); }
+
+    /* Benchmark Charts & Table */
+    .bar-row { margin-bottom: 0.82rem; }
+    .bar-meta { display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.26rem; flex-wrap: wrap; }
+    .bar-track { height: 24px; background: var(--bg-subtle); border: 2px solid var(--border); position: relative; overflow: visible; display: flex; align-items: center; }
+    .bar-fill { height: 100%; display: flex; align-items: center; padding-left: 0.45rem; font-family: "Martian Mono", monospace; font-size: 0.65rem; font-weight: 700; color: #FFFFFF; white-space: nowrap; transition: width 0.35s ease; overflow: hidden; }
+    .bar-ext-label { font-family: "Martian Mono", monospace; font-size: 0.65rem; font-weight: 700; color: var(--ink); padding-left: 0.45rem; white-space: nowrap; }
+    .bar-base { background: #64748B; }
+    .bar-ochre { background: #B45309; }
+    .bar-teal { background: #0F766E; }
+    .bar-up { background: #059669; }
+    .bar-fail { background: #DC2626; }
+    .baseline-marker {
+      position: absolute; top: 0; bottom: 0; width: 2px;
+      border-left: 2px dashed var(--ink); z-index: 3; pointer-events: none;
+    }
+
+    .filter-row { display: flex; gap: 0.42rem; flex-wrap: wrap; align-items: center; margin-bottom: 0.85rem; }
+    .table-wrap { overflow-x: auto; border: 2px solid var(--border); background: var(--bg-card); box-shadow: var(--shadow); }
+    .table-scroll { max-height: 390px; overflow-y: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+    th, td { padding: 0.52rem 0.62rem; border-bottom: 1.5px solid var(--border); text-align: left; vertical-align: middle; }
+    th { background: var(--bg-subtle); font-family: "Martian Mono", monospace; font-size: 0.65rem; text-transform: uppercase; white-space: nowrap; position: sticky; top: 0; z-index: 2; }
+    tbody tr.clickable { cursor: pointer; transition: background 0.1s ease; }
+    tbody tr.clickable:hover { background: var(--accent-soft); }
+    tbody tr.row-selected { background: var(--accent-soft); outline: 2px solid var(--accent); }
+    tbody tr.row-stage-pass { background: var(--pass-soft); }
+    tbody tr.row-stage-fail { background: var(--fail-soft); }
+
+    .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem; margin-top: 0.9rem; }
+    .calc-box { border: 2px solid var(--border); background: var(--bg-subtle); padding: 0.8rem; }
+    .calc-box.box-pass { background: var(--pass-soft); }
+    .calc-box.box-fail { background: var(--fail-soft); }
+
+    pre.code-panel {
+      background: var(--bg-code); color: var(--text-code); border: 2px solid var(--border);
+      padding: 0.9rem; overflow-x: auto; font-family: "Martian Mono", monospace; font-size: 0.71rem; line-height: 1.55;
+    }
+    .footnote {
+      margin-top: 1.1rem; padding: 0.8rem 1rem; background: var(--bg-subtle); border: 1.5px solid var(--border);
+      font-family: "Martian Mono", monospace; font-size: 0.68rem; color: var(--ink-muted); line-height: 1.62;
+    }
+    .error-banner {
+      display: none; margin: 1rem 0; padding: 0.8rem 1rem; border: 2px solid var(--border);
+      background: var(--fail-soft); color: var(--fail); font-family: "Martian Mono", monospace; font-size: 0.76rem; font-weight: 700;
+    }
+
+    @media (max-width: 980px) {
+      .kpi-strip, .grid-3, .compare-grid, .calc-grid { grid-template-columns: repeat(2, 1fr); }
+      .story-grid, .grid-2, .wb-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 620px) {
+      .kpi-strip, .grid-3, .compare-grid, .calc-grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
-  <header>
-    <div>
-      <h1>Cost &amp; Latency Sprint Dashboard</h1>
-      <div class="subtitle">6-stage live optimization waterfall (HF Inference Router) — Prompt Prefix Caching · Compact Policy Retrieval · Async Micro-Batching · Complexity Routing &amp; Escalation</div>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#">
+        <span class="brand-badge">COST-SPRINT</span>
+        <span>Cost &amp; Latency Sprint</span>
+      </a>
+      <div class="nav-links">
+        <a class="btn btn-ochre" href="#workbench">Inspect 50-Task Workbench</a>
+        <a class="btn btn-secondary" href="https://github.com/ritwikareddykancharla/cost-latency-sprint" target="_blank" rel="noopener">GitHub Repo</a>
+        <button class="btn btn-secondary" id="theme-toggle" type="button" onclick="toggleTheme()">Dark Mode</button>
+      </div>
     </div>
-    <div class="meta-pill" id="meta-pill">Loading live results...</div>
   </header>
 
-  <main>
-    <div class="kpi-grid" id="kpi-grid"></div>
-
-    <div class="section-title">
-      <span>Stage 0 → Stage 4 (+ Rejected Stage 4b) Waterfall</span>
-      <span class="subtitle">100% live Hugging Face Inference Router telemetry (50 tasks/stage)</span>
+  <nav class="sticky-toc">
+    <div class="container sticky-toc-inner">
+      <span class="toc-label">Blueprint</span>
+      <a class="toc-chip" href="#problem">§01 Problem</a>
+      <a class="toc-chip" href="#architecture">§02 Animated 5-Stage Waterfall &amp; Architecture</a>
+      <a class="toc-chip" href="#workbench">§03 Routing &amp; Quality-Gate Workbench</a>
+      <a class="toc-chip" href="#benchmark">§04 Live 300-Call Eval</a>
+      <a class="toc-chip" href="#tradeoffs">§05 Engineering Trade-Offs</a>
     </div>
-    <div class="card table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Stage</th>
-            <th class="num">Live HF $/req</th>
-            <th class="num">HF Cost Cut</th>
-            <th class="num">Enterprise $/req</th>
-            <th class="num">Wall Clock</th>
-            <th class="num">Speedup</th>
-            <th class="num">p50 / p95 ms</th>
-            <th class="num">Avg Prompt Tok</th>
-            <th class="num">Cached Tok %</th>
-            <th class="num">Exact Acc (R / C)</th>
-            <th class="num">Schema %</th>
-            <th class="num">Esc.</th>
-            <th>CI Gate</th>
-          </tr>
-        </thead>
-        <tbody id="stage-tbody"></tbody>
-      </table>
-    </div>
+  </nav>
 
-    <div class="charts-grid">
+  <main class="container">
+    <div id="load-error" class="error-banner"></div>
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-top-row">
+        <span class="eyebrow">FinOps &amp; Inference Blueprint · Prefix Cache + Async c=10 + Complexity Router</span>
+        <span class="runtime-pill" id="runtime-pill"><span class="pulse-dot"></span> 300 Live HF Router Calls · Static CloudFront/S3 &amp; FastAPI Ready</span>
+      </div>
+      <h1>12.10× Lower LLM Cost &amp; 10.67× Faster Batch Throughput — With a Blocking CI Quality Gate</h1>
+      <p class="hero-sub" style="margin-bottom:1rem;">Most LLM cost-cutting sprints stop at swapping in a cheap 8B model—then silently hemorrhage accuracy on multi-clause compliance, legal overrides, and billing arithmetic until production breaks.</p>
+
+      <div class="card" style="margin-bottom:1.25rem;padding:1.25rem 1.4rem;border-left:5px solid #B45309;">
+        <p style="font-size:0.95rem;font-weight:700;color:var(--ink);margin-bottom:0.65rem;">Built a 4-stage LLM cost &amp; latency optimization pipeline (Python, asyncio, Pydantic v2, FastAPI, HF Inference Router) evaluated across 50 deterministic enterprise compliance &amp; triage tasks × 6 stages (300 live completions):</p>
+        <ul style="margin:0 0 0.9rem 1.25rem;font-size:0.91rem;color:var(--ink-muted);line-height:1.6;">
+          <li style="margin-bottom:0.4rem;"><strong>Compact policy retrieval + canonical prefix caching:</strong> Strips cache-busting per-request system headers, prefix-sorts by domain, and injects only governing handbook chapters (<span class="mono" style="font-size:0.8rem;">4,176 → 1,078</span> avg prompt tokens, <strong>−74.2%</strong>).</li>
+          <li style="margin-bottom:0.4rem;"><strong>Bounded async micro-batching (<span class="mono" style="font-size:0.8rem;">asyncio.Semaphore(10)</span>):</strong> Cuts 50-task batch wall-clock time <strong>8.29× isolated</strong> (Stage 1→2: <span class="mono" style="font-size:0.8rem;">80.89s → 9.76s</span>) and <strong>10.67× combined</strong> (Stage 0→4: <span class="mono" style="font-size:0.8rem;">112.52s → 10.54s</span>) while holding per-request <span class="mono" style="font-size:0.8rem;">p50</span> at <strong>884 ms</strong> (<span class="mono" style="font-size:0.8rem;">p95</span> 4,464 ms on Qwen-72B complex tickets).</li>
+          <li style="margin-bottom:0.4rem;"><strong>Zero-leakage complexity router + optimal complex tier:</strong> Inspects only runtime ticket text &amp; CRM flags to route 35 routine tickets to cached <span class="mono" style="font-size:0.8rem;">Llama-3.1-8B</span> (<span class="mono" style="font-size:0.8rem;">$0.0000442/req</span>, 59.3% cached) and 15 complex multi-clause tickets to <span class="mono" style="font-size:0.8rem;">Qwen2.5-72B</span> (<span class="mono" style="font-size:0.8rem;">$0.0005161/req</span>, 15/15 exact, 0% cached).</li>
+          <li style="margin-bottom:0.4rem;"><strong>Blocking CI quality &amp; cost gate (<span class="mono" style="font-size:0.8rem;">cost-sprint gate</span>):</strong> Passes Stage 4 (<span class="mono" style="font-size:0.8rem;">exit 0</span>) and automatically rejects unchecked 8B-only Stage 4b (<span class="mono" style="font-size:0.8rem;">exit 1</span>) when complex accuracy collapses to <strong>60.0% (9/15)</strong>.</li>
+        </ul>
+        <p style="font-size:0.87rem;font-weight:700;color:var(--ink);margin-bottom:0.38rem;">Measured live across 300 completions on <span class="mono" style="font-size:0.8rem;">router.huggingface.co</span> (Stage 0 baseline vs. Stage 4 full sprint):</p>
+        <ul style="margin:0 0 0 1.25rem;font-size:0.89rem;color:var(--ink);line-height:1.58;">
+          <li style="margin-bottom:0.24rem;">Live HF cost/req: <strong>$0.002248 → $0.000186 (12.10× cut; saves $2,062.50 / 1M req)</strong> · Enterprise 3-tier normalized: <strong>9.44×</strong> (<strong>7.57×</strong> constant flagship)</li>
+          <li style="margin-bottom:0.24rem;">Batch wall clock (50 tasks): <strong>112.52s → 10.54s (10.67× speedup, 0.44 → 4.74 req/s)</strong> · Upstream KV cache hits: <strong>0.0% → 38.2%</strong></li>
+          <li style="margin-bottom:0.24rem;">Exact 6-field accuracy: <strong>88.0% → 92.0% (+4.0 pp; 15/15 complex)</strong> · Stage 4b unchecked 8B: <strong>80.0% (60.0% complex) → REJECTED exit 1</strong></li>
+        </ul>
+      </div>
+
+      <div class="hero-actions">
+        <a class="btn btn-ochre" href="#architecture">Watch Animated 5-Stage Waterfall</a>
+        <a class="btn btn-slate" href="#workbench">Inspect 50-Task Routing Workbench</a>
+        <a class="btn btn-secondary" href="#benchmark">View 300-Call Live Eval</a>
+      </div>
+
+      <div class="kpi-strip">
+        <div class="card kpi-card" style="border-top-color:#B45309;">
+          <div class="kpi-val" id="kpi-cost-cut">12.10×</div>
+          <div class="kpi-label">Live HF Cost Reduction</div>
+          <div class="kpi-sub" id="kpi-cost-sub">$0.002248 → $0.000186 / req · 9.44× ent. eq.</div>
+        </div>
+        <div class="card kpi-card" style="border-top-color:#0F766E;">
+          <div class="kpi-val" id="kpi-speedup">10.67×</div>
+          <div class="kpi-label">50-Task Wall-Clock Speedup</div>
+          <div class="kpi-sub" id="kpi-speedup-sub">112.52s → 10.54s · 4.74 req/s · p50 884ms</div>
+        </div>
+        <div class="card kpi-card" style="border-top-color:#059669;">
+          <div class="kpi-val" id="kpi-acc">88.0% → 92.0%</div>
+          <div class="kpi-label">Exact Accuracy (+4.0 pp)</div>
+          <div class="kpi-sub" id="kpi-acc-sub">Complex 100.0% (15/15) · Schema 100.0%</div>
+        </div>
+        <div class="card kpi-card" style="border-top-color:#6D28D9;">
+          <div class="kpi-val" id="kpi-cache">38.2%</div>
+          <div class="kpi-label">Live KV Prefix Cache Hits</div>
+          <div class="kpi-sub" id="kpi-cache-sub">0.0% → 38.2% total · 59.3% on 8B / 0% Qwen</div>
+        </div>
+      </div>
+
+      <div class="pipeline-bar">
+        <div class="pipe-step"><span class="pipe-num">S0</span>Baseline 70B ($0.00225)</div>
+        <span class="pipe-arrow">→</span>
+        <div class="pipe-step"><span class="pipe-num">S1</span>Prefix Cache &amp; Compact (−74% tok)</div>
+        <span class="pipe-arrow">→</span>
+        <div class="pipe-step"><span class="pipe-num">S2</span>Async Micro-Batch c=10 (9.76s)</div>
+        <span class="pipe-arrow">→</span>
+        <div class="pipe-step"><span class="pipe-num">S3</span>Complexity Router (84% FAIL)</div>
+        <span class="pipe-arrow">→</span>
+        <div class="pipe-step"><span class="pipe-num">S4</span>Full Sprint 8B + Qwen-72B ($0.000186 PASS)</div>
+      </div>
+
+      <div class="story-grid">
+        <div class="card" style="border-top:5px solid var(--fail);">
+          <span class="tag tag-fail" style="margin-bottom:0.45rem;">Without Structured Sprint &amp; CI Gate</span>
+          <h3 style="font-size:1.04rem;font-weight:800;margin-bottom:0.4rem;">Either bleed $2,248/1M on uncached 70B loops—or ship a broken 8B shortcut</h3>
+          <p class="serif" style="font-size:0.98rem;color:var(--ink-muted);line-height:1.58;">
+            Naive sequential pipelines inject a <span class="mono" style="font-size:0.78rem;">4,176</span>-token handbook behind a cache-busting <span class="mono" style="font-size:0.78rem;">[REQUEST_ID]</span> header (<span class="mono" style="font-size:0.78rem;">0.0%</span> cache hits, <span class="mono" style="font-size:0.78rem;">112.5s</span> per 50 tickets). Conversely, blindly routing all traffic to <span class="mono" style="font-size:0.78rem;">Llama-3.1-8B</span> (Stage 4b) slashes spend 46.46×—while wrongly denying HIPAA BAA credits (<span class="mono" style="font-size:0.78rem;">T-036</span>, <span class="mono" style="font-size:0.78rem;">T-038</span>), approving a <span class="mono" style="font-size:0.78rem;">$5,400</span> dual-control breach (<span class="mono" style="font-size:0.78rem;">T-041</span>), and emitting broken JSON (<span class="mono" style="font-size:0.78rem;">T-042</span>).
+          </p>
+        </div>
+        <div class="card" style="border-top:5px solid var(--pass);">
+          <span class="tag tag-pass" style="margin-bottom:0.45rem;">With 4-Stage Sprint &amp; Blocking CI Gate</span>
+          <h3 style="font-size:1.04rem;font-weight:800;margin-bottom:0.4rem;">Compacted prefixes, concurrent dispatch, tiered routing, and hard eval floors</h3>
+          <p class="serif" style="font-size:0.98rem;color:var(--ink-muted);line-height:1.58;">
+            Domain retrieval strips irrelevant chapters (<span class="mono" style="font-size:0.78rem;">−74.2%</span> tokens), prefix-sorted <span class="mono" style="font-size:0.78rem;">c=10</span> batching delivers <span class="mono" style="font-size:0.78rem;">10.67×</span> faster batch completion, and zero-leakage routing sends 35 routine tickets to cached <span class="mono" style="font-size:0.78rem;">8B</span> (<span class="mono" style="font-size:0.78rem;">$0.0000442/req</span>) while <span class="mono" style="font-size:0.78rem;">Qwen2.5-72B</span> nails <span class="mono" style="font-size:0.78rem;">15/15</span> complex overrides—backed by <span class="mono" style="font-size:0.78rem;">cost-sprint gate</span> blocking regressions (<span class="mono" style="font-size:0.78rem;">exit 1</span>).
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- §01 PROBLEM -->
+    <section class="section" id="problem">
+      <div class="section-kicker">§01 · Why Enterprise LLM Pipelines Blow Budgets or Break Quality</div>
+      <h2>Three unit-economics bottlenecks solved by composable optimization + eval gates</h2>
+      <p class="section-intro">
+        Cutting inference spend by an order of magnitude is easy if you ignore accuracy. Doing it without regressing compliance or billing decisions requires isolating where tokens, wall-clock seconds, and error dollars actually go.
+      </p>
+      <div class="grid-3">
+        <div class="problem-card" style="border-top-color:#B45309;">
+          <div>
+            <span class="tag tag-ochre">Gap 01 · Prompt Bloat &amp; Cache Busting</span>
+            <h3>Dynamic Headers Destroy KV Reuse</h3>
+            <p>Prepending <span class="mono" style="font-size:0.76rem;">[REQUEST_ID=...]</span> to a 4.0k-token corporate handbook forces 0.0% KV prefix caching and distracts even 70B models across unrelated chapters (fixing <span class="mono" style="font-size:0.76rem;">T-014</span>, <span class="mono" style="font-size:0.76rem;">T-016</span>, <span class="mono" style="font-size:0.76rem;">T-026</span> once compacted).</p>
+          </div>
+          <div class="problem-stat">Stage 0 → 1: 4,176 → 1,078 tok (−74.2%) · 3.43× live cut</div>
+        </div>
+        <div class="problem-card" style="border-top-color:#0F766E;">
+          <div>
+            <span class="tag tag-teal">Gap 02 · Sequential Network Idle</span>
+            <h3>Blocking <span class="mono" style="font-size:0.86rem;">c=1</span> Loops Starve Throughput</h3>
+            <p>Processing 50 enterprise tickets serially takes 112.52s (<span class="mono" style="font-size:0.76rem;">0.44 req/s</span>). Dispatching prefix-sorted tasks under <span class="mono" style="font-size:0.76rem;">asyncio.Semaphore(10)</span> saturates throughput while keeping tail latency visible (<span class="mono" style="font-size:0.76rem;">p95 = 4,464 ms</span>).</p>
+          </div>
+          <div class="problem-stat">Batch throughput: 0.44 → 4.74 req/s (10.67× wall-clock)</div>
+        </div>
+        <div class="problem-card" style="border-top-color:#DC2626;">
+          <div>
+            <span class="tag tag-fail">Gap 03 · Blind 8B Over-Optimization</span>
+            <h3>Silent Errors Dwarfed Inference Savings</h3>
+            <p>Unchecked 8B (Stage 4b) crashed complex accuracy to <strong>60.0% (9/15)</strong>. Even on routine tickets, a single silent 8B credit overpayment (<span class="mono" style="font-size:0.76rem;">T-022</span>: $187.50) wipes out live inference savings on ~91,000 requests.</p>
+          </div>
+          <div class="problem-stat" style="background:var(--pass-soft);color:var(--pass);">CI Gate: Stage 4 PASS (exit 0) · Stage 4b REJECTED (exit 1)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- §02 ANIMATED 5-STAGE WATERFALL & ARCHITECTURE -->
+    <section class="section" id="architecture">
+      <div class="section-kicker">§02 · Animated 5-Stage Optimization Waterfall &amp; Excalidraw Architecture</div>
+      <h2>Watch live traffic split across 8B &amp; Qwen-72B—and see Stage 4b hit the CI Quality Gate</h2>
+      <p class="section-intro">
+        Step through the real measured stages below to watch request pulses split between fast <span class="mono" style="font-size:0.84rem;">Llama-3.1-8B</span> (35 routine) and flagship <span class="mono" style="font-size:0.84rem;">Qwen2.5-72B</span> (15 complex) while cost &amp; wall-clock gauges shrink 12.10× / 10.67×—or switch to the zoomable Excalidraw architecture blueprint.
+      </p>
+
+      <div class="arch-toolbar">
+        <div class="tab-group">
+          <button class="tab-btn active" id="tab-flow" type="button" onclick="switchArchTab('flow')">Tab 1 · Animated 5-Stage Waterfall</button>
+          <button class="tab-btn" id="tab-excal" type="button" onclick="switchArchTab('excal')">Tab 2 · Zoomable Excalidraw Architecture</button>
+        </div>
+        <div id="flow-controls" style="display:flex;gap:0.4rem;flex-wrap:wrap;align-items:center;">
+          <button class="btn btn-ochre" id="btn-play-pause" type="button" onclick="toggleFlowPlay()">Pause Animation</button>
+          <button class="btn btn-secondary" type="button" onclick="stepFlow(1)">Next Stage →</button>
+        </div>
+        <div id="excal-controls" style="display:none;gap:0.4rem;flex-wrap:wrap;align-items:center;">
+          <button class="btn btn-secondary" type="button" onclick="zoomDiagram(-0.15)">Zoom Out</button>
+          <button class="btn btn-secondary mono" id="zoom-pct" type="button" onclick="zoomDiagram(0, true)">100%</button>
+          <button class="btn btn-secondary" type="button" onclick="zoomDiagram(0.15)">Zoom In</button>
+          <a class="btn btn-ochre" href="./architecture.excalidraw" download="cost-latency-sprint-architecture.excalidraw">Download .excalidraw</a>
+        </div>
+      </div>
+
+      <!-- TAB 1: ANIMATED SVG WATERFALL -->
+      <div id="panel-flow">
+        <div class="stepper-bar" id="stage-stepper">
+          <button class="tab-btn" data-step="0" type="button" onclick="selectFlowStage(0)">Stage 0 Baseline · $0.00225</button>
+          <button class="tab-btn" data-step="1" type="button" onclick="selectFlowStage(1)">Stage 1 Compact + Cache</button>
+          <button class="tab-btn" data-step="2" type="button" onclick="selectFlowStage(2)">Stage 2 Async c=10</button>
+          <button class="tab-btn active" data-step="3" type="button" onclick="selectFlowStage(3)">Stage 4 Full Sprint · $0.000186 PASS</button>
+          <button class="tab-btn stage-fail" data-step="4" type="button" onclick="selectFlowStage(4)">Stage 4b Unchecked 8B · 80% REJECTED exit 1</button>
+        </div>
+
+        <div class="arch-viewport" style="padding:0.9rem;">
+          <svg id="sprint-svg" viewBox="0 0 1180 490" width="100%" style="display:block;max-width:1180px;margin:0 auto;font-family:'Schibsted Grotesk',sans-serif;" role="img" aria-label="Interactive Animated 5-Stage LLM Optimization Waterfall">
+            <defs>
+              <pattern id="svg-dots" width="20" height="20" patternUnits="userSpaceOnUse">
+                <circle cx="2" cy="2" r="1.1" fill="rgba(15,23,42,0.11)" />
+              </pattern>
+              <marker id="arr-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F172A" />
+              </marker>
+              <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F766E" />
+              </marker>
+              <marker id="arr-ochre" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#B45309" />
+              </marker>
+              <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626" />
+              </marker>
+            </defs>
+
+            <!-- Warm paper dot grid canvas -->
+            <rect x="0" y="0" width="1180" height="490" fill="#FFFDF7" />
+            <rect x="0" y="0" width="1180" height="490" fill="url(#svg-dots)" />
+
+            <!-- Header inside SVG -->
+            <text x="24" y="30" font-family="'Martian Mono',monospace" font-size="11" font-weight="700" fill="#B45309">LIVE 300-CALL TELEMETRY FLOW · STAGE SNAPSHOT</text>
+            <text id="svg-stage-title" x="24" y="52" font-size="18" font-weight="800" fill="#0F172A">Stage 4 — Full Combined Sprint (8B Routine + Qwen-72B Complex · c=10)</text>
+            <rect id="svg-top-badge-bg" x="935" y="18" width="220" height="34" fill="#D1FAE5" stroke="#0F172A" stroke-width="2" />
+            <text id="svg-top-badge-txt" x="1045" y="40" text-anchor="middle" font-family="'Martian Mono',monospace" font-size="12" font-weight="700" fill="#059669">CI GATE: PASS (exit 0)</text>
+
+            <!-- NODE 1: 50 TICKETS -->
+            <rect x="28" y="114" width="160" height="148" fill="#0F172A" />
+            <rect x="24" y="110" width="160" height="148" fill="#FFFFFF" stroke="#0F172A" stroke-width="2" />
+            <rect x="24" y="110" width="160" height="24" fill="#F1EDE4" stroke="#0F172A" stroke-width="2" />
+            <text x="104" y="126" text-anchor="middle" font-family="'Martian Mono',monospace" font-size="10" font-weight="700" fill="#0F172A">01 · EVAL SUITE</text>
+            <text x="104" y="156" text-anchor="middle" font-size="14" font-weight="800" fill="#0F172A">50 Tickets</text>
+            <text x="104" y="177" text-anchor="middle" font-family="'Martian Mono',monospace" font-size="10" fill="#0F766E" font-weight="700">35 Routine (70%)</text>
+            <text x="104" y="195" text-anchor="middle" font-family="'Martian Mono',monospace" font-size="10" fill="#B45309" font-weight="700">15 Complex (30%)</text>
+            <text x="104" y="218" text-anchor="middle" font-family="'Martian Mono',monospace" font-size="9.5" fill="#475569">6 exact fields</text>
+            <text x="104" y="234" text-anchor="middle" font-family="'Martian Mono',monospace" font-size="9.5" fill="#475569">4.0k-tok handbook</text>
+
+            <!-- ARROW 1->2 -->
+            <path id="path-1-2" d="M 184 184 L 228 184" fill="none" stroke="#0F172A" stroke-width="2.5" marker-end="url(#arr-ink)" class="flow-active" />
+
+            <!-- NODE 2: COMPACT PREFIX & ASYNC -->
+            <rect x="236" y="114" width="194" height="148" fill="#0F172A" />
+            <rect id="box-prefix" x="232" y="110" width="194" height="148" fill="#FFFFFF" stroke="#0F172A" stroke-width="2" />
+            <rect id="hdr-prefix" x="232" y="110" width="194" height="24" fill="#FEF3C7" stroke="#0F172A" stroke-width="2" />
+            <text x="329" y="126" text-anchor="middle" font-family="'Martian Mono',monospace" font-size="10" font-weight="700" fill="#B45309">02 · PREFIX &amp; BATCH</text>
+            <text id="svg-prompt-mode" x="329" y="155" text-anchor="middle" font-size="13" font-weight="800" fill="#0F172A">Compact + Sorted</text>
+            <text id="svg-prompt-tok" x="329" y="177" text-anchor="middle" font-family="'Martian Mono',monospace" font-size="11" font-weight="700" fill="#B45309">1,099 avg tok (−73.7%)</text>
+            <text id="svg-conc" x="329" y="200" text-anchor="middle" font-family="'Martian Mono',monospace" font-size="10.5" font-weight="700" fill="#0F766E">asyncio.Semaphore(10)</text>
+            <text id="svg-cache-note" x="329" y="222" text-anchor="middle" font-family="'Martian Mono',monospace" font-size="9.5" fill="#475569">Static system prefix</text>
+            <text id="svg-cache-pct" x="329" y="240" text-anchor="middle" font-family="'Martian Mono',monospace" font-size="10" font-weight="700" fill="#0F766E">KV Cache: 38.2%</text>
+
+            <!-- ARROW 2->3 -->
+            <path id="path-2-3" d="M 426 184 L 468 184" fill="none" stroke="#0F172A" stroke-width="2.5" marker-end="url(#arr-ink)" class="flow-active" />
+
+            <!-- NODE 3: COMPLEXITY ROUTER -->
+            <rect x="476" y="114" width="166" height="148" fill="#0F172A" />
+            <rect id="box-router" x="472" y="110" width="166" height="148" fill="#FFFFFF" stroke="#0F172A" stroke-width="2" />
+            <rect x="472" y="110" width="166" height="24" fill="#F1EDE4" stroke="#0F172A" stroke-width="2" />
+            <text x="555" y="126" text-anchor="middle" font-family="'Martian Mono',monospace" font-size="10" font-weight="700" fill="#0F172A">03 · ROUTER</text>
+            <text id="svg-router-mode" x="555" y="156" text-anchor="middle" font-size="13" font-weight="800" fill="#0F172A">Complexity Split</text>
+            <text id="svg-router-r" x="555" y="180" text-anchor="middle" font-family="'Martian Mono',monospace" font-size="10.5" font-weight="700" fill="#0F766E">35 → Llama-3.1-8B</text>
+            <text id="svg-router-c" x="555" y="199" text-anchor="middle" font-family="'Martian Mono',monospace" font-size="10.5" font-weight="700" fill="#B45309">15 → Qwen2.5-72B</text>
+            <text id="svg-router-sub" x="555" y="222" text-anchor="middle" font-family="'Martian Mono',monospace" font-size="9" fill="#475569">Zero label leakage</text>
+            <text id="svg-router-sub2" x="555" y="238" text-anchor="middle" font-family="'Martian Mono',monospace" font-size="9" fill="#475569">CRM + regex cues</text>
+
+            <!-- SPLIT ARROWS 3 -> FAST 8B (TOP) & FLAGSHIP (BOTTOM) -->
+            <path id="path-fast" d="M 638 156 L 672 156 L 672 126 L 714 126" fill="none" stroke="#0F766E" stroke-width="3" marker-end="url(#arr-teal)" class="flow-active" />
+            <path id="path-flagship" d="M 638 212 L 672 212 L 672 246 L 714 246" fill="none" stroke="#B45309" stroke-width="3" marker-end="url(#arr-ochre)" class="flow-active" />
+
+            <!-- Animated Request Pulses along paths -->
+            <circle id="pulse-fast-1" r="5" fill="#0F766E" stroke="#0F172A" stroke-width="1.5">
+              <animateMotion dur="1.3s" repeatCount="indefinite" path="M 638 156 L 672 156 L 672 126 L 714 126" />
+            </circle>
+            <circle id="pulse-fast-2" r="5" fill="#2DD4BF" stroke="#0F172A" stroke-width="1.5">
+              <animateMotion dur="1.3s" begin="0.65s" repeatCount="indefinite" path="M 638 156 L 672 156 L 672 126 L 714 126" />
+            </circle>
+            <circle id="pulse-flag-1" r="5" fill="#B45309" stroke="#0F172A" stroke-width="1.5">
+              <animateMotion dur="1.8s" repeatCount="indefinite" path="M 638 212 L 672 212 L 672 246 L 714 246" />
+            </circle>
+
+            <!-- NODE 4A: FAST 8B TIER -->
+            <rect x="722" y="80" width="212" height="92" fill="#0F172A" />
+            <rect id="box-fast" x="718" y="76" width="212" height="92" fill="#CCFBF1" stroke="#0F172A" stroke-width="2" />
+            <text x="730" y="96" font-family="'Martian Mono',monospace" font-size="9.5" font-weight="700" fill="#0F766E">FAST TIER · $0.05/1M IN</text>
+            <text x="730" y="116" font-size="13.5" font-weight="800" fill="#0F172A">Llama-3.1-8B-Instruct</text>
+            <text id="svg-fast-count" x="730" y="136" font-family="'Martian Mono',monospace" font-size="10.5" font-weight="700" fill="#0F172A">35 calls · $0.000044/req</text>
+            <text id="svg-fast-detail" x="730" y="155" font-family="'Martian Mono',monospace" font-size="9.5" fill="#0F766E">59.3% cached · 88.6% acc</text>
+
+            <!-- NODE 4B: FLAGSHIP TIER -->
+            <rect x="722" y="198" width="212" height="94" fill="#0F172A" />
+            <rect id="box-flagship" x="718" y="194" width="212" height="94" fill="#FEF3C7" stroke="#0F172A" stroke-width="2" />
+            <text id="svg-flag-kicker" x="730" y="214" font-family="'Martian Mono',monospace" font-size="9.5" font-weight="700" fill="#B45309">FLAGSHIP · $0.36/1M IN</text>
+            <text id="svg-flag-model" x="730" y="234" font-size="13.5" font-weight="800" fill="#0F172A">Qwen2.5-72B-Instruct</text>
+            <text id="svg-flag-count" x="730" y="254" font-family="'Martian Mono',monospace" font-size="10.5" font-weight="700" fill="#0F172A">15 calls · $0.000516/req</text>
+            <text id="svg-flag-detail" x="730" y="273" font-family="'Martian Mono',monospace" font-size="9.5" fill="#B45309">0.0% cached · 100.0% (15/15)</text>
+
+            <!-- MERGE ARROWS -> CI GATE -->
+            <path id="path-merge-top" d="M 930 122 L 958 122 L 958 172 L 980 172" fill="none" stroke="#0F766E" stroke-width="2.5" marker-end="url(#arr-ink)" class="flow-active" />
+            <path id="path-merge-bot" d="M 930 242 L 958 242 L 958 198 L 980 198" fill="none" stroke="#B45309" stroke-width="2.5" marker-end="url(#arr-ink)" class="flow-active" />
+
+            <!-- NODE 5: CI QUALITY & COST GATE -->
+            <rect x="988" y="106" width="172" height="162" fill="#0F172A" />
+            <rect id="box-gate" x="984" y="102" width="172" height="162" fill="#D1FAE5" stroke="#0F172A" stroke-width="2.5" />
+            <rect id="hdr-gate" x="984" y="102" width="172" height="26" fill="#059669" stroke="#0F172A" stroke-width="2" />
+            <text x="1070" y="119" text-anchor="middle" font-family="'Martian Mono',monospace" font-size="10" font-weight="700" fill="#FFFFFF">05 · CI QUALITY GATE</text>
+            <text id="svg-gate-status" x="1070" y="154" text-anchor="middle" font-family="'Martian Mono',monospace" font-size="16" font-weight="800" fill="#059669">PASS</text>
+            <text id="svg-gate-exit" x="1070" y="175" text-anchor="middle" font-family="'Martian Mono',monospace" font-size="11" font-weight="700" fill="#0F172A">exit 0 · SHIP</text>
+            <line x1="1000" y1="188" x2="1140" y2="188" stroke="#0F172A" stroke-width="1.5" stroke-dasharray="3 3" />
+            <text id="svg-gate-acc" x="1070" y="209" text-anchor="middle" font-family="'Martian Mono',monospace" font-size="10.5" font-weight="700" fill="#0F172A">Acc: 92.0% (+4.0 pp)</text>
+            <text id="svg-gate-comp" x="1070" y="228" text-anchor="middle" font-family="'Martian Mono',monospace" font-size="9.5" fill="#475569">Complex: 100.0% (15/15)</text>
+            <text id="svg-gate-schema" x="1070" y="246" text-anchor="middle" font-family="'Martian Mono',monospace" font-size="9.5" fill="#475569">Schema: 100.0% ≥ 98%</text>
+
+            <!-- RED CI BLOCK STAMP (VISIBLE ONLY IN STAGE 4B) -->
+            <g id="svg-block-stamp" opacity="0" class="gate-alert-blink">
+              <rect x="976" y="70" width="188" height="24" fill="#DC2626" stroke="#0F172A" stroke-width="2" />
+              <text x="1070" y="86" text-anchor="middle" font-family="'Martian Mono',monospace" font-size="10" font-weight="700" fill="#FFFFFF">BLOCKED · REGRESSION −8.0 pp</text>
+            </g>
+
+            <!-- LIVE TELEMETRY GAUGES STRIP AT BOTTOM OF SVG -->
+            <rect x="28" y="324" width="1128" height="146" fill="#0F172A" />
+            <rect x="24" y="320" width="1128" height="146" fill="#FFFFFF" stroke="#0F172A" stroke-width="2" />
+            <text x="42" y="344" font-family="'Martian Mono',monospace" font-size="10.5" font-weight="700" fill="#B45309">LIVE MEASURED GAUGES (SHRINKING FROM STAGE 0 BASELINE)</text>
+
+            <!-- Gauge 1: Cost / Request -->
+            <text x="42" y="372" font-size="12" font-weight="800" fill="#0F172A">Live HF Cost / Request</text>
+            <text id="gauge-cost-val" x="372" y="372" text-anchor="end" font-family="'Martian Mono',monospace" font-size="12" font-weight="700" fill="#059669">$0.000186 (12.10× cut)</text>
+            <rect x="42" y="382" width="330" height="22" fill="#F1EDE4" stroke="#0F172A" stroke-width="2" />
+            <rect id="gauge-cost-bar" x="44" y="384" width="28" height="18" fill="#059669" style="transition:width 0.45s ease, fill 0.3s ease;" />
+            <text id="gauge-cost-sub" x="42" y="422" font-family="'Martian Mono',monospace" font-size="9.5" fill="#475569">Baseline: $0.002248 · Saves $2,062.50 / 1M req</text>
+            <text id="gauge-ent-sub" x="42" y="440" font-family="'Martian Mono',monospace" font-size="9.5" fill="#475569">Ent. 3-tier: $0.00151/req (9.44×) · Const flagship: 7.57×</text>
+
+            <!-- Gauge 2: Wall-Clock Speed -->
+            <text x="412" y="372" font-size="12" font-weight="800" fill="#0F172A">50-Task Batch Wall Clock</text>
+            <text id="gauge-wall-val" x="742" y="372" text-anchor="end" font-family="'Martian Mono',monospace" font-size="12" font-weight="700" fill="#0F766E">10.54s (10.67× faster)</text>
+            <rect x="412" y="382" width="330" height="22" fill="#F1EDE4" stroke="#0F172A" stroke-width="2" />
+            <rect id="gauge-wall-bar" x="414" y="384" width="31" height="18" fill="#0F766E" style="transition:width 0.45s ease, fill 0.3s ease;" />
+            <text id="gauge-wall-sub" x="412" y="422" font-family="'Martian Mono',monospace" font-size="9.5" fill="#475569">Baseline: 112.52s (0.44 req/s) → 4.74 req/s</text>
+            <text id="gauge-lat-sub" x="412" y="440" font-family="'Martian Mono',monospace" font-size="9.5" fill="#475569">Per-request p50: 884ms · p95: 4,464ms</text>
+
+            <!-- Gauge 3: Exact Accuracy vs 88% Floor -->
+            <text x="782" y="372" font-size="12" font-weight="800" fill="#0F172A">Exact Eval Accuracy (88% Floor)</text>
+            <text id="gauge-acc-val" x="1132" y="372" text-anchor="end" font-family="'Martian Mono',monospace" font-size="12" font-weight="700" fill="#059669">92.0% (+4.0 pp)</text>
+            <rect x="782" y="382" width="350" height="22" fill="#F1EDE4" stroke="#0F172A" stroke-width="2" />
+            <rect id="gauge-acc-bar" x="784" y="384" width="318" height="18" fill="#059669" style="transition:width 0.45s ease, fill 0.3s ease;" />
+            <!-- 88% baseline marker at 782 + 0.88 * 350 = 1090 -->
+            <line x1="1090" y1="378" x2="1090" y2="408" stroke="#0F172A" stroke-width="2" stroke-dasharray="3 2" />
+            <text x="1090" y="420" text-anchor="middle" font-family="'Martian Mono',monospace" font-size="8.5" font-weight="700" fill="#0F172A">88% FLOOR</text>
+            <text id="gauge-acc-sub" x="782" y="440" font-family="'Martian Mono',monospace" font-size="9.5" fill="#475569">Routine: 88.6% (31/35) · Complex: 100.0% (15/15)</text>
+          </svg>
+        </div>
+
+        <div class="stage-callout callout-pass" id="flow-callout">
+          <div style="font-size:0.86rem;line-height:1.5;max-width:78ch;" id="flow-callout-text">
+            <strong>Stage 4 Full Sprint (PASS · exit 0):</strong> 35 routine tickets run on cached Llama-3.1-8B ($0.0000442/req, 59.3% cached) and 15 complex multi-clause tickets run on Qwen2.5-72B ($0.0005161/req, 15/15 exact, 0% cached) under c=10. Cuts live cost 12.10× and batch wall clock 10.67× while lifting accuracy to 92.0%.
+          </div>
+          <span class="tag tag-pass" id="flow-callout-badge">EXIT 0 · SHIP</span>
+        </div>
+      </div>
+
+      <!-- TAB 2: ZOOMABLE EXCALIDRAW -->
+      <div id="panel-excal" style="display:none;">
+        <div class="arch-viewport" style="max-height:580px;">
+          <img id="diagram-img" class="arch-img" src="./architecture.svg" alt="Cost and Latency Sprint Excalidraw Architecture Diagram" />
+        </div>
+      </div>
+    </section>
+
+    <!-- §03 INTERACTIVE TASK ROUTING & QUALITY-GATE WORKBENCH -->
+    <section class="section" id="workbench">
+      <div class="section-kicker">§03 · Interactive Task Routing &amp; Quality-Gate Workbench</div>
+      <h2>Compare all 50 real tasks across Stage 0, Stage 4 &amp; Stage 4b—plus monthly ROI &amp; mix sensitivity</h2>
+      <p class="section-intro">
+        Every row below comes directly from <span class="mono" style="font-size:0.84rem;">./data/traces.json</span> (300 live completions). Filter by routine/complex or regression class, click any ticket to inspect exact model routing, tokens, cached hits, 6-field diffs, and rationale, then project monthly volume costs (<span class="mono" style="font-size:0.84rem;">10k → 10M</span> req/mo).
+      </p>
+
+      <!-- PART A: 50-TASK COMPARATOR & 50x6 MATRIX -->
+      <div class="card" style="margin-bottom:1.25rem;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap;margin-bottom:0.75rem;">
+          <span class="tag tag-ochre">50-Task Live Trace Matrix (S0 → S4b) · Click Any Row to Diff</span>
+          <span class="mono" id="trace-count-pill" style="font-size:0.7rem;color:var(--ink-muted);">Hydrating ./data/traces.json…</span>
+        </div>
+
+        <div class="filter-row" id="task-filters">
+          <button class="tab-btn active" data-filter="all" type="button" onclick="setTaskFilter('all', this)">All (50)</button>
+          <button class="tab-btn" data-filter="routine" type="button" onclick="setTaskFilter('routine', this)">Routine (35)</button>
+          <button class="tab-btn" data-filter="complex" type="button" onclick="setTaskFilter('complex', this)">Complex (15)</button>
+          <button class="tab-btn" data-filter="s4_miss" type="button" onclick="setTaskFilter('s4_miss', this)">Stage 4 Misses (4)</button>
+          <button class="tab-btn" data-filter="s4b_fail" type="button" onclick="setTaskFilter('s4b_fail', this)">Stage 4b Failures (10)</button>
+          <button class="tab-btn" data-filter="fixed" type="button" onclick="setTaskFilter('fixed', this)">Fixed vs Baseline (6)</button>
+          <input type="text" id="task-search" placeholder="Search ID, policy (POL-SLA-02), HIPAA, text…" oninput="renderTaskTable()" style="max-width:290px;padding:0.36rem 0.6rem;font-size:0.78rem;" />
+        </div>
+
+        <div class="table-wrap table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Task</th>
+                <th>Tier / Category</th>
+                <th>Router Signals</th>
+                <th>S4 Model</th>
+                <th>S0 → S4 Cost</th>
+                <th>S4 Tok / Cache</th>
+                <th>S0</th>
+                <th>S1</th>
+                <th>S2</th>
+                <th>S3</th>
+                <th>S4</th>
+                <th>S4b</th>
+              </tr>
+            </thead>
+            <tbody id="task-tbody">
+              <tr><td colspan="12" class="mono" style="text-align:center;color:var(--ink-muted);">Loading 50 recorded tasks from ./data/traces.json…</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- SELECTED TASK 3-WAY DIFF INSPECTOR -->
+        <div id="task-inspector" style="margin-top:1.15rem;padding-top:1.1rem;border-top:2px solid var(--border);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.6rem;flex-wrap:wrap;margin-bottom:0.6rem;">
+            <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+              <span class="tag tag-slate" id="insp-id">T-036</span>
+              <span class="tag tag-ochre" id="insp-comp">COMPLEX · policy_conflict</span>
+              <span class="mono" id="insp-signals" style="font-size:0.7rem;color:var(--ink-muted);">Signals: multi_domain:sla+legal, meta:hipaa_baa_rider</span>
+            </div>
+            <span class="mono" id="insp-savings" style="font-size:0.72rem;font-weight:700;color:var(--pass);">—</span>
+          </div>
+
+          <div class="grid-2" style="margin-bottom:0.75rem;">
+            <div class="kv-box">
+              <div class="kv-k">Runtime Ticket Input (Zero Label Leakage)</div>
+              <p id="insp-ticket" style="font-size:0.84rem;margin-top:0.25rem;line-height:1.5;">Select any task above to compare its live Stage 0, Stage 4, and Stage 4b outputs.</p>
+            </div>
+            <div class="kv-box">
+              <div class="kv-k">CRM Metadata &amp; Ground-Truth 6-Field Contract</div>
+              <div id="insp-expected" class="mono" style="font-size:0.71rem;margin-top:0.25rem;line-height:1.55;">—</div>
+            </div>
+          </div>
+
+          <div class="compare-grid" id="insp-compare">
+            <!-- Populated dynamically with Stage 0, Stage 4, Stage 4b -->
+          </div>
+        </div>
+      </div>
+
+      <!-- PART B: MONTHLY VOLUME COST & CI QUALITY-GATE CALCULATOR -->
       <div class="card">
-        <div class="kpi-label" style="margin-bottom:12px;">Live HF Cost per Request ($/req — lower is better)</div>
-        <div id="cost-bars"></div>
-      </div>
-      <div class="card">
-        <div class="kpi-label" style="margin-bottom:12px;">Total 50-Task Wall-Clock Latency (seconds — lower is better)</div>
-        <div id="latency-bars"></div>
-      </div>
-      <div class="card">
-        <div class="kpi-label" style="margin-bottom:12px;">Exact Eval Accuracy % (Stage 4b falls below quality floor)</div>
-        <div id="acc-bars"></div>
-      </div>
-    </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap;margin-bottom:0.85rem;">
+          <div>
+            <span class="tag tag-teal">Client-Side FinOps Calculator · Zero Backend Needed</span>
+            <h3 style="font-size:1.08rem;font-weight:800;margin-top:0.35rem;">Monthly Volume Cost Projection (10k → 10M req/mo) &amp; CI Gate Threshold Simulator</h3>
+          </div>
+          <div id="vol-presets" style="display:flex;gap:0.35rem;flex-wrap:wrap;">
+            <button class="tab-btn" data-vol="10000" type="button" onclick="setMonthlyVolume(10000)">10k</button>
+            <button class="tab-btn" data-vol="100000" type="button" onclick="setMonthlyVolume(100000)">100k</button>
+            <button class="tab-btn active" data-vol="1000000" type="button" onclick="setMonthlyVolume(1000000)">1M</button>
+            <button class="tab-btn" data-vol="5000000" type="button" onclick="setMonthlyVolume(5000000)">5M</button>
+            <button class="tab-btn" data-vol="10000000" type="button" onclick="setMonthlyVolume(10000000)">10M</button>
+          </div>
+        </div>
 
-    <div class="section-title"><span>Monthly Traffic ROI &amp; CI Quality Gate Simulator</span></div>
-    <div class="card">
-      <div class="controls">
-        <label class="ctrl">Stage
-          <select id="sim-stage"></select>
-        </label>
-        <label class="ctrl">Monthly Requests
-          <input id="sim-volume" type="number" value="1000000" min="1000" step="100000" />
-        </label>
-        <label class="ctrl">Max Allowed Drop (pp)
-          <input id="sim-drop" type="number" value="0.0" step="1.0" min="0" max="50" />
-        </label>
-        <label class="ctrl">Min Cost Cut (x)
-          <input id="sim-cut" type="number" value="10.0" step="1.0" min="1" max="50" />
-        </label>
-        <button id="sim-btn" type="button">Evaluate Gate &amp; Savings</button>
-      </div>
-      <div class="sim-output" id="sim-output">Run simulator to project monthly spend and CI verdict.</div>
-    </div>
+        <div class="grid-3" style="margin-bottom:0.85rem;">
+          <div>
+            <label class="field-label" for="calc-stage">Target Sprint Stage</label>
+            <select id="calc-stage" onchange="updateCalculator()"></select>
+          </div>
+          <div>
+            <label class="field-label" for="calc-vol-slider">Monthly Request Volume: <span id="calc-vol-label" class="mono" style="color:var(--ink);">1,000,000</span> req/mo</label>
+            <input id="calc-vol-slider" type="range" min="4" max="7" step="0.05" value="6" oninput="onVolumeSlider()" />
+            <div style="display:flex;justify-content:space-between;font-family:'Martian Mono',monospace;font-size:0.62rem;color:var(--ink-muted);">
+              <span>10k</span><span>100k</span><span>1M</span><span>10M</span>
+            </div>
+          </div>
+          <div>
+            <label class="field-label" for="calc-mix-slider">Stage 4 Complex Share Sensitivity: <span id="calc-mix-label" class="mono" style="color:var(--ink);">30%</span></label>
+            <input id="calc-mix-slider" type="range" min="10" max="60" step="1" value="30" oninput="updateCalculator()" />
+            <div style="display:flex;justify-content:space-between;font-family:'Martian Mono',monospace;font-size:0.62rem;color:var(--ink-muted);">
+              <span>10%</span><span>35% mid</span><span>60%</span>
+            </div>
+          </div>
+        </div>
 
-    <div class="section-title"><span>Per-Task Routing, Caching &amp; Escalation Inspector</span></div>
-    <div class="card">
-      <div class="controls">
-        <label class="ctrl">Stage
-          <select id="trace-stage"></select>
-        </label>
-        <label class="ctrl">Complexity
-          <select id="trace-complexity">
-            <option value="">All (50)</option>
-            <option value="routine">Routine (35)</option>
-            <option value="complex">Complex (15)</option>
-          </select>
-        </label>
-        <label class="ctrl">Filter
-          <select id="trace-filter">
-            <option value="all">All tasks</option>
-            <option value="failures">Failures only</option>
-            <option value="escalated">Escalated only</option>
-          </select>
-        </label>
+        <div class="grid-3" style="margin-bottom:0.75rem;">
+          <div>
+            <label class="field-label" for="calc-drop">CI Max Allowed Accuracy Drop (pp)</label>
+            <input id="calc-drop" type="number" value="0.0" min="0" max="30" step="1" oninput="updateCalculator()" />
+          </div>
+          <div>
+            <label class="field-label" for="calc-schema">CI Min Schema Validity (%)</label>
+            <input id="calc-schema" type="number" value="98.0" min="50" max="100" step="0.5" oninput="updateCalculator()" />
+          </div>
+          <div>
+            <label class="field-label" for="calc-cut">CI Min Stage 4 Cost Cut (×)</label>
+            <input id="calc-cut" type="number" value="10.0" min="1" max="50" step="0.5" oninput="updateCalculator()" />
+          </div>
+        </div>
+
+        <div class="calc-grid" id="calc-output">
+          <!-- Dynamically computed -->
+        </div>
       </div>
-      <div class="table-wrap trace-scroll">
+    </section>
+
+    <!-- §04 LIVE 6-STAGE BENCHMARK -->
+    <section class="section" id="benchmark">
+      <div class="section-kicker">§04 · Live 300-Call HF Router Benchmark (50 Tasks × 6 Stages)</div>
+      <h2>Stage 0 baseline through Stage 4 full sprint—and the rejected Stage 4b control</h2>
+      <p class="section-intro">
+        All 300 completions ran live against <span class="mono" style="font-size:0.84rem;">https://router.huggingface.co/v1/chat/completions</span> (<span class="mono" style="font-size:0.84rem;">temperature=0.0</span>). Below: chunky bordered comparison bars (with a visible 88.0% baseline floor and per-request p95 tail latency) plus the complete 6-stage telemetry table.
+      </p>
+
+      <div class="grid-2" style="margin-bottom:1.15rem;">
+        <div class="card">
+          <h3 style="font-size:1rem;font-weight:800;margin-bottom:0.25rem;">Live HF Cost per Request ($/req — log-scaled bars for readability)</h3>
+          <p style="font-size:0.78rem;color:var(--ink-muted);margin-bottom:0.8rem;">Lower is better. Stage 4 cuts live cost 12.10× ($0.002248 → $0.000186); Stage 4b is cheaper (46.46×) but rejected on accuracy.</p>
+          <div id="chart-cost"></div>
+        </div>
+        <div class="card">
+          <h3 style="font-size:1rem;font-weight:800;margin-bottom:0.25rem;">50-Task Batch Wall-Clock &amp; Per-Request p95 Latency</h3>
+          <p style="font-size:0.78rem;color:var(--ink-muted);margin-bottom:0.8rem;">Batch wall clock shrinks 8.29× isolated (Stage 1→2) and 10.67× combined (Stage 0→4), while Stage 4 p95 (4,464 ms) reflects Qwen-72B complex reasoning latency.</p>
+          <div id="chart-latency"></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:1.25rem;">
+        <h3 style="font-size:1rem;font-weight:800;margin-bottom:0.25rem;">Exact 6-Field Accuracy vs. 88.0% Stage 0 Baseline Floor (with Routine / Complex Split)</h3>
+        <p style="font-size:0.78rem;color:var(--ink-muted);margin-bottom:0.85rem;">Dashed vertical line marks the 88.0% CI gate floor. Stage 3 (84.0%) and Stage 4b (80.0%, complex 60.0%) fail the gate automatically.</p>
+        <div id="chart-accuracy"></div>
+      </div>
+
+      <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Task</th>
-              <th>Category</th>
-              <th>Complexity</th>
-              <th>Final Model</th>
-              <th>Esc?</th>
-              <th class="num">Prompt / Cached Tok</th>
-              <th class="num">Live HF $</th>
-              <th class="num">Latency</th>
-              <th>Verdict</th>
-              <th>Expected vs Actual Policy</th>
+              <th>Stage &amp; Models</th>
+              <th>Live HF $/req</th>
+              <th>HF Cut</th>
+              <th>Ent. 3-Tier $/req</th>
+              <th>Wall Clock (50)</th>
+              <th>Speedup</th>
+              <th>p50 / p95 ms</th>
+              <th>Avg Tok / Cache %</th>
+              <th>Exact Acc (R / C)</th>
+              <th>Wilson 95% CI</th>
+              <th>Schema</th>
+              <th>CI Gate</th>
             </tr>
           </thead>
-          <tbody id="trace-tbody"></tbody>
+          <tbody id="bench-tbody">
+            <tr><td colspan="12" class="mono" style="text-align:center;color:var(--ink-muted);">Hydrating 6-stage metrics from ./data/results.json…</td></tr>
+          </tbody>
         </table>
       </div>
-    </div>
 
-    <div class="section-title"><span>System Architecture</span></div>
-    <div class="arch-box">
-      <img src="/doc/architecture.svg" alt="Cost & Latency Sprint Architecture Diagram" />
-    </div>
+      <div class="footnote" id="bench-footnote">
+        <strong>Benchmark Methodology &amp; Statistical Footnote:</strong> Recorded <span class="mono">2026-12-09T06:52:12Z</span> on <span class="mono">https://router.huggingface.co/v1/chat/completions</span> (300 live completions, <span class="mono">temperature=0.0</span>, <span class="mono">escalation_count=0</span> live). Stage 0 <span class="mono">Llama-3.3-70B</span> billed across dynamic HF Router upstream providers (<span class="mono">$0.000452–$0.003105/req</span>, effective <span class="mono">$0.524/1M</span> vs <span class="mono">$0.72/1M</span> ref); Stage 4 billed deterministically at reference rates (<strong>16.63×</strong> vs uniform <span class="mono">$0.72</span>, <strong>12.10×</strong> observed live, <strong>9.44×</strong> 3-tier enterprise, <strong>7.57×</strong> constant-flagship enterprise). At <span class="mono">n=50</span> single run, Stage 4 vs Stage 0 (6 fixed, 4 broken, McNemar <span class="mono">p≈0.75</span>) is within sampling noise; complex-tier Qwen-72B vs 8B (<span class="mono">15/15</span> vs <span class="mono">9/15</span>, <span class="mono">p≈0.03</span>) is statistically significant.
+      </div>
+    </section>
+
+    <!-- §05 ENGINEERING TRADE-OFFS & CLAUDE FABLE 5.2 REVIEW -->
+    <section class="section" id="tradeoffs">
+      <div class="section-kicker">§05 · Engineering Trade-Offs &amp; Staff Review Findings</div>
+      <h2>Honest FinOps nuances uncovered by trace forensics &amp; Claude Fable 5.2 review</h2>
+      <p class="section-intro">
+        Every production optimization has sharp edges. Below are the exact failure modes, attribution nuances, and code boundaries surfaced when auditing the 300 live traces with a Staff FinOps / AI Platform lens.
+      </p>
+
+      <div class="grid-2" style="margin-bottom:1.2rem;">
+        <div class="problem-card" style="border-top-color:#B45309;">
+          <div>
+            <span class="tag tag-ochre">Trade-Off 01 · Compaction vs. KV Cache Attribution</span>
+            <h3>Qwen-72B Had 0% Cache Hits &amp; 83.4% of Stage 4 Spend</h3>
+            <p>Stage 4's <span class="mono" style="font-size:0.75rem;">38.2%</span> cache rate came 100% from <span class="mono" style="font-size:0.75rem;">Llama-3.1-8B</span> (<span class="mono" style="font-size:0.75rem;">20,992 / 35,413 = 59.3%</span> cached, saving ~$0.0005 — ~5.6% of Stage 4 spend, ~0.5% of total savings). Qwen-72B (<span class="mono" style="font-size:0.75rem;">$0.007742 / $0.009287</span>) had 0 cached tokens across all 15 calls. Prompt compaction (<span class="mono" style="font-size:0.75rem;">−74.2%</span> tokens) and routing/model swap drove <strong>&gt;99% of the cost savings</strong>.</p>
+          </div>
+          <div class="problem-stat">Action: Track per-tier spend &amp; cache separately; above 38.3% complex mix, 10× live target breaks.</div>
+        </div>
+
+        <div class="problem-card" style="border-top-color:#DC2626;">
+          <div>
+            <span class="tag tag-fail">Trade-Off 02 · Compact-Prompt Regression &amp; Error Dollars</span>
+            <h3>2 of 4 Stage 4 Misses Were Prompt Regressions—and 1 Error Cost $187.50</h3>
+            <p><span class="mono" style="font-size:0.75rem;">T-023</span> &amp; <span class="mono" style="font-size:0.75rem;">T-024</span> (<span class="mono" style="font-size:0.75rem;">sla_minutes=240</span> vs <span class="mono" style="font-size:0.75rem;">120</span>) failed on <strong>both</strong> 70B (Stages 1–2) and 8B (Stages 3–4) because models copied "240" from the <span class="mono" style="font-size:0.75rem;">POL-SLA-02</span> title. Meanwhile, 8B's silent error on <span class="mono" style="font-size:0.75rem;">T-022</span> (<span class="mono" style="font-size:0.75rem;">confidence=1.0</span>) overpaid a credit by <strong>$187.50</strong>—equal to inference savings on ~91k requests.</p>
+          </div>
+          <div class="problem-stat">Action: Derive queue/approval/SLA deterministically from policy_code + verify credit math in code.</div>
+        </div>
+
+        <div class="problem-card" style="border-top-color:#0F766E;">
+          <div>
+            <span class="tag tag-teal">Trade-Off 03 · Batch Throughput vs. p95 Tail Latency</span>
+            <h3>10.67× Wall-Clock Speedup Came With a 4,464 ms p95 Tail</h3>
+            <p>Async <span class="mono" style="font-size:0.75rem;">c=10</span> cut 50-task wall clock from 112.52s to 10.54s (<span class="mono" style="font-size:0.75rem;">4.74 req/s</span>) and halved <span class="mono" style="font-size:0.75rem;">p50</span> (1,748 → 884 ms), but <span class="mono" style="font-size:0.75rem;">p95</span> improved only 15.2% (5,265 → 4,464 ms) and rose above Stage 2 (3,352 ms) because Qwen-72B complex calls averaged 4,153 ms vs 3,038 ms baseline.</p>
+          </div>
+          <div class="problem-stat">Action: Separate batch-throughput SLAs from interactive p95 SLAs; measure queue wait end-to-end.</div>
+        </div>
+
+        <div class="problem-card" style="border-top-color:#6D28D9;">
+          <div>
+            <span class="tag tag-violet">Trade-Off 04 · Provider Variance &amp; Offline CI Gate Scope</span>
+            <h3>Dynamic Multi-Provider Pricing vs. Deterministic Rate Cards</h3>
+            <p>Stage 0 (<span class="mono" style="font-size:0.75rem;">c=1</span>, 0% cache) varied ~7× per call (<span class="mono" style="font-size:0.75rem;">$0.00045–$0.00311</span>) across HF Router upstream providers, and GitHub Actions' <span class="mono" style="font-size:0.75rem;">cost-sprint gate</span> replays committed <span class="mono" style="font-size:0.75rem;">results.json</span> offline without invoking live models on PRs.</p>
+          </div>
+          <div class="problem-stat">Action: Pin providers in multi-run nightly evals; report live + 3-tier + constant-flagship rate cards.</div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:1.2rem;">
+        <div class="card">
+          <span class="tag tag-teal" style="margin-bottom:0.45rem;">Python · src/cost_sprint/router.py</span>
+          <h3 style="font-size:1rem;font-weight:800;margin-bottom:0.4rem;">Zero-Leakage Deterministic Complexity Router</h3>
+          <p style="font-size:0.83rem;color:var(--ink-muted);margin-bottom:0.65rem;">Inspects strictly runtime ticket text and CRM flags (never dataset labels) to split 35 routine vs. 15 complex tickets before invoking any LLM.</p>
+          <pre class="code-panel">def classify_complexity(task: TriageTask) -&gt; RoutingDecision:
+    domains = retrieve_domains(task.ticket_text, task.metadata)
+    if len(domains) &gt;= 2:
+        signals.append(f"multi_domain:{'+'.join(domains)}")
+    if meta.get("sanctions_flag"):
+        signals.append("meta:sanctions_flag")
+    if meta.get("has_hipaa_baa") is True:
+        signals.append("meta:hipaa_baa_rider")
+    if prior_90d &gt;= 2000.0 or (prior_90d &gt; 0 and prior_90d + amount &gt; 4500.0):
+        signals.append("meta:cumulative_credit_threshold")
+    return RoutingDecision(route_to_flagship=len(signals) &gt; 0, ...)</pre>
+        </div>
+        <div class="card">
+          <span class="tag tag-fail" style="margin-bottom:0.45rem;">Python · src/cost_sprint/evaluator.py</span>
+          <h3 style="font-size:1rem;font-weight:800;margin-bottom:0.4rem;">Blocking CI Quality &amp; Cost Gate (exit 0 / 1 / 2)</h3>
+          <p style="font-size:0.83rem;color:var(--ink-muted);margin-bottom:0.65rem;">Blocks Stage 3 (84.0%) and Stage 4b (80.0%, complex 60.0%) with <span class="mono">exit 1</span> while enforcing ≥10× live cost cut on Stage 4.</p>
+          <pre class="code-panel">delta_pp = round(accuracy_pct - baseline_accuracy_pct, 2)
+if delta_pp &lt; -max_allowed_drop_pp:
+    reasons.append(f"Eval accuracy regressed by {delta_pp:+.1f} pp...")
+if schema_validity_pct &lt; min_schema_validity_pct:
+    reasons.append(f"Schema validity below {min_schema_validity_pct}%")
+if reasons:
+    return GateVerdict(status="FAIL_QUALITY_REGRESSION", exit_code=1)
+if stage_id == "stage_4_full_sprint" and cost_reduction_hf &lt; 10.0:
+    return GateVerdict(status="FAIL_COST_TARGET", exit_code=2)</pre>
+        </div>
+      </div>
+
+      <div class="card" style="border-left:5px solid #B45309;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.6rem;flex-wrap:wrap;margin-bottom:0.55rem;">
+          <span class="tag tag-ochre">Staff FinOps / AI Platform Review · Claude Fable 5.2 (Pass 1 + Pass 2)</span>
+          <span class="tag tag-pass">Pass 2 Verdict: Advance to Loop</span>
+        </div>
+        <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:0.45rem;">Pass 1 Forensics → Pass 2 Verification (Full Transcript in <span class="mono" style="font-size:0.86rem;">doc/fable52_review.md</span>)</h3>
+        <p style="font-size:0.87rem;color:var(--ink-muted);margin-bottom:0.65rem;">
+          In Pass 1, Claude Fable 5.2 audited all 300 live traces with <span class="mono" style="font-size:0.78rem;">jq</span> and flagged 10 technical attribution &amp; FinOps rigor items. In Pass 2, it re-verified all numbers against the traces, upgraded the verdict to <strong>Advance to the loop</strong>, and caught 5 remaining UI/doc polish items—all fixed below:
+        </p>
+        <ul style="margin-left:1.25rem;font-size:0.86rem;color:var(--ink);line-height:1.6;">
+          <li><strong>Causal honesty on misses:</strong> Separated compact-prompt regressions (<span class="mono" style="font-size:0.76rem;">T-023</span>, <span class="mono" style="font-size:0.76rem;">T-024</span>, also failing on 70B) from true 8B errors (<span class="mono" style="font-size:0.76rem;">T-012</span>, <span class="mono" style="font-size:0.76rem;">T-022</span>), listed all 6 Stage 4b complex failures (including <span class="mono" style="font-size:0.76rem;">T-040</span>), and clarified Stage 4b failed strictly on accuracy (98.0% schema met floor).</li>
+          <li><strong>FinOps cost &amp; statistical rigor:</strong> Documented Stage 0's 7× HF Router provider variance, Qwen's 0% cache hits / 83.4% spend share (&gt;99% of savings from compaction + routing), constant-flagship 7.57× enterprise sensitivity, dynamic complex-share break-even, Wilson 95% CIs + paired exact McNemar <span class="mono" style="font-size:0.76rem;">p</span>-values, and <span class="mono" style="font-size:0.76rem;">T-022</span>'s $187.50 error-dollar trade-off.</li>
+          <li><strong>Static portability &amp; Pass 2 UI polish:</strong> Rebuilt on relative paths (<span class="mono" style="font-size:0.76rem;">./data/results.json</span>, <span class="mono" style="font-size:0.76rem;">./data/traces.json</span>, <span class="mono" style="font-size:0.76rem;">./architecture.svg</span>) with CI <span class="mono" style="font-size:0.76rem;">cmp</span> parity checks, exact volume preset state (no 5M drift), dynamic mix cap, non-clipping bar labels, and event-delegated task selection.</li>
+        </ul>
+      </div>
+    </section>
   </main>
 
   <script>
-    const fmtUsd = (v, digits = 6) => `$${Number(v).toFixed(digits)}`;
-    const fmtMoney = (v) => `$${Number(v).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    const WILSON_CI = {
+      stage_0_baseline: "76.2–94.4%",
+      stage_1_prefix_cache_compact: "78.6–95.7%",
+      stage_2_async_batching: "76.2–94.4%",
+      stage_3_complexity_routing: "71.5–91.7%",
+      stage_4_full_sprint: "81.2–96.8%",
+      stage_4b_unchecked_8b: "67.0–88.8%",
+    };
 
-    function gateBadge(status) {
-      if (status === "PASS") return `<span class="badge b-pass">PASS</span>`;
-      if (status === "BASELINE") return `<span class="badge b-base">BASELINE</span>`;
-      if (status === "FAIL_COST_TARGET") return `<span class="badge b-warn">FAIL_COST</span>`;
-      return `<span class="badge b-fail">REJECTED</span>`;
+    const STAGE_ORDER = [
+      "stage_0_baseline",
+      "stage_1_prefix_cache_compact",
+      "stage_2_async_batching",
+      "stage_3_complexity_routing",
+      "stage_4_full_sprint",
+      "stage_4b_unchecked_8b",
+    ];
+
+    const FLOW_STAGES = [
+      {
+        stageId: "stage_0_baseline",
+        title: "Stage 0 — Slow Expensive Baseline (Llama-3.3-70B · c=1 · Uncached)",
+        promptMode: "Full 4.0k Handbook + Header",
+        promptTok: "4,176 avg tok (0% cut)",
+        conc: "Sequential (c=1)",
+        cacheNote: "[REQUEST_ID] busts KV cache",
+        cachePct: "KV Cache: 0.0%",
+        routerMode: "No Routing (100% 70B)",
+        routerR: "0 → Fast 8B",
+        routerC: "50 → Llama-3.3-70B",
+        fastActive: false,
+        flagActive: true,
+        fastCount: "0 calls (unused)",
+        fastDetail: "—",
+        flagKicker: "FLAGSHIP · $0.72/1M REF",
+        flagModel: "Llama-3.3-70B-Instruct",
+        flagCount: "50 calls · $0.002248/req",
+        flagDetail: "0.0% cached · 88.0% (44/50)",
+        gateStatus: "BASELINE",
+        gateExit: "exit 0 · FLOOR",
+        gateTone: "slate",
+        callout: "<strong>Stage 0 Baseline:</strong> Full ~4.0k-token handbook + dynamic [REQUEST_ID] header sent sequentially (c=1) to Llama-3.3-70B. 0.0% KV cache hits, $0.002248/req ($2,248.20/1M), 112.52s wall clock, and 88.0% exact accuracy (44/50).",
+        badgeText: "BASELINE FLOOR",
+      },
+      {
+        stageId: "stage_1_prefix_cache_compact",
+        title: "Stage 1 — Compact Policy Retrieval + Canonical Prefix (Llama-3.3-70B · c=1)",
+        promptMode: "Compact + Prefix-Sorted",
+        promptTok: "1,078 avg tok (−74.2%)",
+        conc: "Sequential (c=1)",
+        cacheNote: "Static domain system prefix",
+        cachePct: "KV Cache: 13.4%",
+        routerMode: "No Routing (100% 70B)",
+        routerR: "0 → Fast 8B",
+        routerC: "50 → Llama-3.3-70B",
+        fastActive: false,
+        flagActive: true,
+        fastCount: "0 calls (unused)",
+        fastDetail: "—",
+        flagKicker: "FLAGSHIP · $0.72/1M REF",
+        flagModel: "Llama-3.3-70B-Instruct",
+        flagCount: "50 calls · $0.000655/req",
+        flagDetail: "13.4% cached · 90.0% (45/50)",
+        gateStatus: "PASS",
+        gateExit: "exit 0 · +2.0 pp",
+        gateTone: "pass",
+        callout: "<strong>Stage 1 Compact + Prefix Cache:</strong> Stripping irrelevant handbook chapters cut prompt tokens 74.2% (4,176 → 1,078) and live cost 3.43× ($0.000655/req). Net +2.0 pp: fixed T-014, T-016, T-026 while regressing T-023 &amp; T-024 on POL-SLA-02 heading copy.",
+        badgeText: "PASS · 3.43× CUT",
+      },
+      {
+        stageId: "stage_2_async_batching",
+        title: "Stage 2 — Async Concurrent Micro-Batching (Llama-3.3-70B · c=10)",
+        promptMode: "Compact + Prefix-Sorted",
+        promptTok: "1,073 avg tok (−74.3%)",
+        conc: "asyncio.Semaphore(10)",
+        cacheNote: "Warm prefix concurrency",
+        cachePct: "KV Cache: 39.5%",
+        routerMode: "No Routing (100% 70B)",
+        routerR: "0 → Fast 8B",
+        routerC: "50 → Llama-3.3-70B",
+        fastActive: false,
+        flagActive: true,
+        fastCount: "0 calls (unused)",
+        fastDetail: "—",
+        flagKicker: "FLAGSHIP · $0.72/1M REF",
+        flagModel: "Llama-3.3-70B-Instruct",
+        flagCount: "50 calls · $0.000690/req",
+        flagDetail: "39.5% cached · 88.0% (44/50)",
+        gateStatus: "PASS",
+        gateExit: "exit 0 · 11.53×",
+        gateTone: "pass",
+        callout: "<strong>Stage 2 Async c=10:</strong> Bounded concurrency slashed 50-task wall clock 8.29× vs Stage 1 (80.89s → 9.76s; 11.53× vs Stage 0; 5.12 req/s) and lifted cached tokens to 39.5% (confounded by Stage 1 warming). Enterprise cost dropped to $0.00369/req; live HF rose 5.3% on provider mix.",
+        badgeText: "PASS · 11.53× SPEED",
+      },
+      {
+        stageId: "stage_4_full_sprint",
+        title: "Stage 4 — Full Combined Sprint (8B Routine + Qwen2.5-72B Complex · c=10)",
+        promptMode: "Compact + Prefix-Sorted",
+        promptTok: "1,099 avg tok (−73.7%)",
+        conc: "asyncio.Semaphore(10)",
+        cacheNote: "Static domain system prefix",
+        cachePct: "KV Cache: 38.2% (8B: 59.3%)",
+        routerMode: "Complexity Split (70/30)",
+        routerR: "35 → Llama-3.1-8B",
+        routerC: "15 → Qwen2.5-72B",
+        fastActive: true,
+        flagActive: true,
+        fastCount: "35 calls · $0.000044/req",
+        fastDetail: "59.3% cached · 88.6% (31/35)",
+        flagKicker: "FLAGSHIP · $0.36/1M IN",
+        flagModel: "Qwen2.5-72B-Instruct",
+        flagCount: "15 calls · $0.000516/req",
+        flagDetail: "0.0% cached · 100.0% (15/15)",
+        gateStatus: "PASS",
+        gateExit: "exit 0 · SHIP",
+        gateTone: "pass",
+        callout: "<strong>Stage 4 Full Sprint (PASS · exit 0):</strong> 35 routine tickets on cached Llama-3.1-8B ($0.0000442/req, 16.6% of spend) + 15 complex tickets on Qwen2.5-72B ($0.0005161/req, 83.4% of spend, 15/15 exact) under c=10. Cuts live cost 12.10× and batch wall clock 10.67× at 92.0% accuracy.",
+        badgeText: "PASS · EXIT 0",
+      },
+      {
+        stageId: "stage_4b_unchecked_8b",
+        title: "Stage 4b — Unchecked 8B-Only Control (100% 8B, Escalation Off · REJECTED)",
+        promptMode: "Compact + Prefix-Sorted",
+        promptTok: "1,084 avg tok (−74.0%)",
+        conc: "asyncio.Semaphore(10)",
+        cacheNote: "All 50 tickets on 8B",
+        cachePct: "KV Cache: 53.9%",
+        routerMode: "BYPASSED (100% 8B)",
+        routerR: "50 → Llama-3.1-8B",
+        routerC: "0 → Flagship (OFF)",
+        fastActive: true,
+        flagActive: false,
+        fastCount: "50 calls · $0.000048/req",
+        fastDetail: "53.9% cached · 60.0% complex",
+        flagKicker: "FLAGSHIP · BYPASSED",
+        flagModel: "Disabled (No Escalation)",
+        flagCount: "0 calls · $0.000000",
+        flagDetail: "6 complex tasks failed!",
+        gateStatus: "REJECTED",
+        gateExit: "exit 1 · BLOCKED",
+        gateTone: "fail",
+        callout: "<strong>Stage 4b Unchecked 8B (REJECTED · exit 1):</strong> Cuts cost 46.46× ($0.000048/req), but complex accuracy craters to 60.0% (9/15: fails T-036, T-038, T-039, T-040, T-041, T-042). Schema validity (98.0%) met the floor—CI gate blocks merge strictly on −8.0 pp accuracy regression.",
+        badgeText: "REJECTED · EXIT 1",
+      },
+    ];
+
+    let resultsData = null;
+    let tracesData = null;
+    let tasksById = {};
+    let tracesByStageTask = {};
+    let stagesById = {};
+
+    let currentZoom = 1.0;
+    let currentFlowIdx = 3;
+    let flowPlaying = !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    let flowTimer = null;
+    let activeTaskFilter = "all";
+    let selectedTaskId = "T-036";
+    let activeMonthlyVolume = 1000000;
+
+    function escHtml(v) {
+      return String(v == null ? "" : v)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
     }
 
-    async function loadDashboard() {
-      const res = await fetch("/api/results");
-      const data = await res.json();
-      const stages = data.stages;
-      const base = stages[0];
-      const finalStage = stages.find(s => s.stage_id === "stage_4_full_sprint") || stages[stages.length - 1];
-      const rejected = stages.find(s => s.stage_id === "stage_4b_unchecked_8b");
-
-      document.getElementById("meta-pill").textContent =
-        `${data.dataset_size} tasks (${data.routine_count}R/${data.complex_count}C) · Recorded ${data.generated_at}`;
-
-      document.getElementById("kpi-grid").innerHTML = `
-        <div class="card">
-          <div class="kpi-label">Stage 4 Live Cost / Request</div>
-          <div class="kpi-value green">${fmtUsd(finalStage.cost_per_request_hf_usd, 6)}</div>
-          <div class="kpi-sub">Down from ${fmtUsd(base.cost_per_request_hf_usd, 6)} (${finalStage.cost_reduction_vs_baseline_hf.toFixed(2)}x cheaper)</div>
-        </div>
-        <div class="card">
-          <div class="kpi-label">Enterprise Normalized Cut</div>
-          <div class="kpi-value accent">${finalStage.cost_reduction_vs_baseline_enterprise.toFixed(2)}x</div>
-          <div class="kpi-sub">${fmtUsd(base.cost_per_request_enterprise_usd, 5)} → ${fmtUsd(finalStage.cost_per_request_enterprise_usd, 5)} / req</div>
-        </div>
-        <div class="card">
-          <div class="kpi-label">50-Task Wall-Clock Speedup</div>
-          <div class="kpi-value accent">${finalStage.wall_clock_speedup_vs_baseline.toFixed(2)}x</div>
-          <div class="kpi-sub">${base.wall_clock_seconds.toFixed(1)}s → ${finalStage.wall_clock_seconds.toFixed(1)}s (${finalStage.throughput_rps.toFixed(2)} req/s)</div>
-        </div>
-        <div class="card">
-          <div class="kpi-label">Stage 4 Eval Accuracy</div>
-          <div class="kpi-value green">${finalStage.accuracy_pct.toFixed(1)}%</div>
-          <div class="kpi-sub">Delta vs Stage 0: ${finalStage.accuracy_delta_pp >= 0 ? "+" : ""}${finalStage.accuracy_delta_pp.toFixed(1)} pp · Schema ${finalStage.schema_validity_pct.toFixed(1)}%</div>
-        </div>
-        <div class="card">
-          <div class="kpi-label">Stage 4b (Unchecked 8B)</div>
-          <div class="kpi-value red">${rejected ? rejected.accuracy_pct.toFixed(1) + "%" : "—"}</div>
-          <div class="kpi-sub">${rejected ? `Complex acc ${rejected.complex_accuracy_pct.toFixed(1)}% → CI REJECTED (exit 1)` : ""}</div>
-        </div>
-      `;
-
-      document.getElementById("stage-tbody").innerHTML = stages.map(s => {
-        const cls = s.gate.status === "FAIL_QUALITY_REGRESSION" ? "row-fail" : (s.stage_id === "stage_4_full_sprint" ? "row-pass" : "");
-        return `
-          <tr class="${cls}">
-            <td><strong>${s.stage_name}</strong><br><span class="subtitle"><code>${s.stage_id}</code> · c=${s.concurrency}</span></td>
-            <td class="num">${fmtUsd(s.cost_per_request_hf_usd, 6)}</td>
-            <td class="num"><strong>${s.cost_reduction_vs_baseline_hf.toFixed(2)}x</strong></td>
-            <td class="num">${fmtUsd(s.cost_per_request_enterprise_usd, 5)}</td>
-            <td class="num">${s.wall_clock_seconds.toFixed(2)}s</td>
-            <td class="num">${s.wall_clock_speedup_vs_baseline.toFixed(2)}x</td>
-            <td class="num">${Math.round(s.latency_p50_ms)} / ${Math.round(s.latency_p95_ms)}</td>
-            <td class="num">${Math.round(s.avg_prompt_tokens)}</td>
-            <td class="num">${s.cache_hit_token_pct.toFixed(1)}%</td>
-            <td class="num">${s.accuracy_pct.toFixed(1)}% (${s.routine_accuracy_pct.toFixed(0)}/${s.complex_accuracy_pct.toFixed(0)})</td>
-            <td class="num">${s.schema_validity_pct.toFixed(1)}%</td>
-            <td class="num">${s.escalation_count}</td>
-            <td>${gateBadge(s.gate.status)}</td>
-          </tr>
-        `;
-      }).join("");
-
-      const maxCost = Math.max(...stages.map(s => s.cost_per_request_hf_usd));
-      const maxWall = Math.max(...stages.map(s => s.wall_clock_seconds));
-      document.getElementById("cost-bars").innerHTML = stages.map(s => {
-        const pct = Math.max(2, (s.cost_per_request_hf_usd / maxCost) * 100);
-        const col = s.gate.status === "FAIL_QUALITY_REGRESSION" ? "var(--red)" : (s.stage_id === "stage_4_full_sprint" ? "var(--green)" : "var(--accent)");
-        return `<div class="bar-row"><div class="bar-header"><span>${s.stage_id}</span><code>${fmtUsd(s.cost_per_request_hf_usd, 6)} (${s.cost_reduction_vs_baseline_hf.toFixed(1)}x)</code></div><div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${col}"></div></div></div>`;
-      }).join("");
-
-      document.getElementById("latency-bars").innerHTML = stages.map(s => {
-        const pct = Math.max(2, (s.wall_clock_seconds / maxWall) * 100);
-        const col = s.concurrency > 1 ? "var(--violet)" : "var(--amber)";
-        return `<div class="bar-row"><div class="bar-header"><span>${s.stage_id} (c=${s.concurrency})</span><code>${s.wall_clock_seconds.toFixed(2)}s (${s.wall_clock_speedup_vs_baseline.toFixed(1)}x)</code></div><div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${col}"></div></div></div>`;
-      }).join("");
-
-      document.getElementById("acc-bars").innerHTML = stages.map(s => {
-        const col = s.gate.status === "FAIL_QUALITY_REGRESSION" ? "var(--red)" : "var(--green)";
-        return `<div class="bar-row"><div class="bar-header"><span>${s.stage_id}</span><code>${s.accuracy_pct.toFixed(1)}% (C: ${s.complex_accuracy_pct.toFixed(0)}%)</code></div><div class="bar-track"><div class="bar-fill" style="width:${s.accuracy_pct}%;background:${col}"></div></div></div>`;
-      }).join("");
-
-      const stageOpts = stages.map(s => `<option value="${s.stage_id}">${s.stage_name}</option>`).join("");
-      const simStage = document.getElementById("sim-stage");
-      const traceStage = document.getElementById("trace-stage");
-      simStage.innerHTML = stageOpts;
-      simStage.value = "stage_4_full_sprint";
-      traceStage.innerHTML = stageOpts;
-      traceStage.value = "stage_4_full_sprint";
-
-      await runSimulation();
-      await loadTraces();
+    function fmtUsd(v, digits = 6) {
+      return `$${Number(v || 0).toFixed(digits)}`;
     }
 
-    async function runSimulation() {
-      const payload = {
-        stage_id: document.getElementById("sim-stage").value,
-        monthly_requests: Number(document.getElementById("sim-volume").value || 1000000),
-        max_allowed_drop_pp: Number(document.getElementById("sim-drop").value || 0),
-        min_cost_reduction: Number(document.getElementById("sim-cut").value || 10),
-      };
-      const res = await fetch("/api/simulate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+    function fmtMoney(v) {
+      return `$${Number(v || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    }
+
+    function shortModel(m) {
+      if (!m) return "—";
+      const part = m.split("/")[1] || m;
+      return part.replace("-Instruct", "");
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      html.setAttribute("data-theme", next);
+      document.getElementById("theme-toggle").textContent = next === "dark" ? "Light Mode" : "Dark Mode";
+    }
+
+    function switchArchTab(tab) {
+      const isFlow = tab === "flow";
+      document.getElementById("tab-flow").classList.toggle("active", isFlow);
+      document.getElementById("tab-excal").classList.toggle("active", !isFlow);
+      document.getElementById("panel-flow").style.display = isFlow ? "block" : "none";
+      document.getElementById("panel-excal").style.display = isFlow ? "none" : "block";
+      document.getElementById("flow-controls").style.display = isFlow ? "flex" : "none";
+      document.getElementById("excal-controls").style.display = isFlow ? "none" : "flex";
+    }
+
+    function zoomDiagram(delta, reset = false) {
+      currentZoom = reset ? 1.0 : Math.min(2.0, Math.max(0.6, +(currentZoom + delta).toFixed(2)));
+      document.getElementById("diagram-img").style.transform = `scale(${currentZoom})`;
+      document.getElementById("zoom-pct").textContent = `${Math.round(currentZoom * 100)}%`;
+    }
+
+    function selectFlowStage(idx, fromTimer = false) {
+      currentFlowIdx = (idx + FLOW_STAGES.length) % FLOW_STAGES.length;
+      if (!fromTimer && flowPlaying) {
+        restartFlowTimer();
+      }
+      renderFlowStage();
+    }
+
+    function stepFlow(delta) {
+      selectFlowStage(currentFlowIdx + delta, false);
+    }
+
+    function toggleFlowPlay() {
+      flowPlaying = !flowPlaying;
+      document.getElementById("btn-play-pause").textContent = flowPlaying ? "Pause Animation" : "Play Animation";
+      document.querySelectorAll(".flow-active").forEach(el => el.classList.toggle("flow-paused", !flowPlaying));
+      const svg = document.getElementById("sprint-svg");
+      if (svg && typeof svg.pauseAnimations === "function") {
+        if (flowPlaying) svg.unpauseAnimations();
+        else svg.pauseAnimations();
+      }
+      if (flowPlaying) restartFlowTimer();
+      else if (flowTimer) { clearInterval(flowTimer); flowTimer = null; }
+    }
+
+    function restartFlowTimer() {
+      if (flowTimer) clearInterval(flowTimer);
+      flowTimer = setInterval(() => {
+        if (flowPlaying) selectFlowStage(currentFlowIdx + 1, true);
+      }, 4800);
+    }
+
+    function renderFlowStage() {
+      const cfg = FLOW_STAGES[currentFlowIdx];
+      const st = stagesById[cfg.stageId];
+      const base = stagesById["stage_0_baseline"];
+
+      document.querySelectorAll("#stage-stepper .tab-btn").forEach((btn, i) => {
+        btn.classList.toggle("active", i === currentFlowIdx);
       });
-      const out = await res.json();
-      document.getElementById("sim-output").innerHTML = `
-        <div><div class="kpi-label">CI Gate Verdict</div><div style="margin-top:6px;">${gateBadge(out.verdict.status)} <code>exit ${out.verdict.exit_code}</code></div><div class="kpi-sub" style="margin-top:4px;">${out.verdict.reasons.join(" ")}</div></div>
-        <div><div class="kpi-label">Monthly Live HF Spend</div><div class="kpi-value green" style="font-size:1.3rem;">${fmtMoney(out.monthly_hf_stage_usd)}</div><div class="kpi-sub">Baseline: ${fmtMoney(out.monthly_hf_baseline_usd)} · Saved ${fmtMoney(out.monthly_hf_savings_usd)}/mo</div></div>
-        <div><div class="kpi-label">Monthly Enterprise Equiv.</div><div class="kpi-value accent" style="font-size:1.3rem;">${fmtMoney(out.monthly_enterprise_stage_usd)}</div><div class="kpi-sub">Baseline: ${fmtMoney(out.monthly_enterprise_baseline_usd)} · Saved ${fmtMoney(out.monthly_enterprise_savings_usd)}/mo</div></div>
-      `;
+
+      document.getElementById("svg-stage-title").textContent = cfg.title;
+      document.getElementById("svg-prompt-mode").textContent = cfg.promptMode;
+      document.getElementById("svg-prompt-tok").textContent = cfg.promptTok;
+      document.getElementById("svg-conc").textContent = cfg.conc;
+      document.getElementById("svg-cache-note").textContent = cfg.cacheNote;
+      document.getElementById("svg-cache-pct").textContent = cfg.cachePct;
+      document.getElementById("svg-router-mode").textContent = cfg.routerMode;
+      document.getElementById("svg-router-r").textContent = cfg.routerR;
+      document.getElementById("svg-router-c").textContent = cfg.routerC;
+      document.getElementById("svg-fast-count").textContent = cfg.fastCount;
+      document.getElementById("svg-fast-detail").textContent = cfg.fastDetail;
+      document.getElementById("svg-flag-kicker").textContent = cfg.flagKicker;
+      document.getElementById("svg-flag-model").textContent = cfg.flagModel;
+      document.getElementById("svg-flag-count").textContent = cfg.flagCount;
+      document.getElementById("svg-flag-detail").textContent = cfg.flagDetail;
+
+      // Toggle active/inactive branches
+      document.getElementById("box-fast").setAttribute("fill", cfg.fastActive ? "#CCFBF1" : "#F1EDE4");
+      document.getElementById("box-fast").setAttribute("opacity", cfg.fastActive ? "1" : "0.52");
+      document.getElementById("path-fast").setAttribute("opacity", cfg.fastActive ? "1" : "0.22");
+      document.getElementById("path-merge-top").setAttribute("opacity", cfg.fastActive ? "1" : "0.22");
+      document.getElementById("pulse-fast-1").setAttribute("opacity", cfg.fastActive ? "1" : "0");
+      document.getElementById("pulse-fast-2").setAttribute("opacity", cfg.fastActive ? "1" : "0");
+
+      document.getElementById("box-flagship").setAttribute("fill", cfg.flagActive ? "#FEF3C7" : "#F1EDE4");
+      document.getElementById("box-flagship").setAttribute("opacity", cfg.flagActive ? "1" : "0.52");
+      document.getElementById("path-flagship").setAttribute("opacity", cfg.flagActive ? "1" : "0.22");
+      document.getElementById("path-merge-bot").setAttribute("opacity", cfg.flagActive ? "1" : "0.22");
+      document.getElementById("pulse-flag-1").setAttribute("opacity", cfg.flagActive ? "1" : "0");
+
+      // Gate box colors
+      const palette = cfg.gateTone === "fail"
+        ? { bg: "#FEE2E2", hdr: "#DC2626", txt: "#DC2626", topTxt: "CI GATE: REJECTED (exit 1)" }
+        : cfg.gateTone === "pass"
+        ? { bg: "#D1FAE5", hdr: "#059669", txt: "#059669", topTxt: "CI GATE: PASS (exit 0)" }
+        : { bg: "#E2E8F0", hdr: "#1E293B", txt: "#1E293B", topTxt: "CI GATE: BASELINE FLOOR" };
+
+      document.getElementById("box-gate").setAttribute("fill", palette.bg);
+      document.getElementById("hdr-gate").setAttribute("fill", palette.hdr);
+      document.getElementById("svg-gate-status").textContent = cfg.gateStatus;
+      document.getElementById("svg-gate-status").setAttribute("fill", palette.txt);
+      document.getElementById("svg-gate-exit").textContent = cfg.gateExit;
+      document.getElementById("svg-top-badge-bg").setAttribute("fill", palette.bg);
+      document.getElementById("svg-top-badge-txt").textContent = palette.topTxt;
+      document.getElementById("svg-top-badge-txt").setAttribute("fill", palette.txt);
+      document.getElementById("svg-block-stamp").setAttribute("opacity", cfg.gateTone === "fail" ? "1" : "0");
+
+      // Gauges from real results.json (with fallback before fetch completes)
+      if (st && base) {
+        const deltaSign = st.accuracy_delta_pp >= 0 ? "+" : "";
+        document.getElementById("svg-gate-acc").textContent = `Acc: ${st.accuracy_pct.toFixed(1)}% (${deltaSign}${st.accuracy_delta_pp.toFixed(1)} pp)`;
+        document.getElementById("svg-gate-comp").textContent = `Complex: ${st.complex_accuracy_pct.toFixed(1)}% (${Math.round(st.complex_accuracy_pct * 0.15)}/15)`;
+        document.getElementById("svg-gate-schema").textContent = `Schema: ${st.schema_validity_pct.toFixed(1)}% ≥ 98%`;
+
+        const costW = Math.max(8, Math.round((st.cost_per_request_hf_usd / base.cost_per_request_hf_usd) * 326));
+        const costCol = cfg.gateTone === "fail" ? "#DC2626" : (cfg.stageId === "stage_4_full_sprint" ? "#059669" : "#B45309");
+        document.getElementById("gauge-cost-bar").setAttribute("width", String(costW));
+        document.getElementById("gauge-cost-bar").setAttribute("fill", costCol);
+        document.getElementById("gauge-cost-val").textContent = `${fmtUsd(st.cost_per_request_hf_usd, 6)} (${st.cost_reduction_vs_baseline_hf.toFixed(2)}×)`;
+        document.getElementById("gauge-cost-val").setAttribute("fill", costCol);
+        const saved1m = (base.cost_per_request_hf_usd - st.cost_per_request_hf_usd) * 1e6;
+        document.getElementById("gauge-cost-sub").textContent = `Baseline: ${fmtUsd(base.cost_per_request_hf_usd, 6)} · Saves ${fmtMoney(saved1m)} / 1M req`;
+        document.getElementById("gauge-ent-sub").textContent = cfg.stageId === "stage_4_full_sprint"
+          ? `Ent. 3-tier: ${fmtUsd(st.cost_per_request_enterprise_usd, 5)}/req (${st.cost_reduction_vs_baseline_enterprise.toFixed(2)}×) · Const flagship: 7.57×`
+          : `Ent. 3-tier: ${fmtUsd(st.cost_per_request_enterprise_usd, 5)}/req (${st.cost_reduction_vs_baseline_enterprise.toFixed(2)}×)`;
+
+        const wallW = Math.max(11, Math.round((st.wall_clock_seconds / base.wall_clock_seconds) * 326));
+        const wallCol = st.concurrency > 1 ? "#0F766E" : "#B45309";
+        document.getElementById("gauge-wall-bar").setAttribute("width", String(wallW));
+        document.getElementById("gauge-wall-bar").setAttribute("fill", wallCol);
+        document.getElementById("gauge-wall-val").textContent = `${st.wall_clock_seconds.toFixed(2)}s (${st.wall_clock_speedup_vs_baseline.toFixed(2)}×)`;
+        document.getElementById("gauge-wall-val").setAttribute("fill", wallCol);
+        document.getElementById("gauge-wall-sub").textContent = `Baseline: ${base.wall_clock_seconds.toFixed(2)}s → ${st.throughput_rps.toFixed(2)} req/s`;
+        document.getElementById("gauge-lat-sub").textContent = `Per-req p50: ${Math.round(st.latency_p50_ms)}ms · p95: ${Math.round(st.latency_p95_ms)}ms`;
+
+        const accW = Math.max(10, Math.round((st.accuracy_pct / 100) * 346));
+        const accCol = cfg.gateTone === "fail" ? "#DC2626" : (st.accuracy_pct >= base.accuracy_pct ? "#059669" : "#B45309");
+        document.getElementById("gauge-acc-bar").setAttribute("width", String(accW));
+        document.getElementById("gauge-acc-bar").setAttribute("fill", accCol);
+        document.getElementById("gauge-acc-val").textContent = `${st.accuracy_pct.toFixed(1)}% (${deltaSign}${st.accuracy_delta_pp.toFixed(1)} pp)`;
+        document.getElementById("gauge-acc-val").setAttribute("fill", accCol);
+        document.getElementById("gauge-acc-sub").textContent = `Routine: ${st.routine_accuracy_pct.toFixed(1)}% · Complex: ${st.complex_accuracy_pct.toFixed(1)}%`;
+      }
+
+      const calloutEl = document.getElementById("flow-callout");
+      calloutEl.className = "stage-callout " + (cfg.gateTone === "fail" ? "callout-fail" : cfg.gateTone === "pass" ? "callout-pass" : "");
+      document.getElementById("flow-callout-text").innerHTML = cfg.callout;
+      const badgeEl = document.getElementById("flow-callout-badge");
+      badgeEl.className = "tag " + (cfg.gateTone === "fail" ? "tag-fail" : cfg.gateTone === "pass" ? "tag-pass" : "tag-slate");
+      badgeEl.textContent = cfg.badgeText;
     }
 
-    async function loadTraces() {
-      const stageId = document.getElementById("trace-stage").value;
-      const comp = document.getElementById("trace-complexity").value;
-      const flt = document.getElementById("trace-filter").value;
-      const params = new URLSearchParams({ stage_id: stageId });
-      if (comp) params.set("complexity", comp);
-      if (flt === "failures") params.set("only_failures", "true");
-      if (flt === "escalated") params.set("only_escalated", "true");
+    function setTaskFilter(flt, btn) {
+      activeTaskFilter = flt;
+      document.querySelectorAll("#task-filters .tab-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      renderTaskTable();
+    }
 
-      const res = await fetch(`/api/traces?${params.toString()}`);
-      const data = await res.json();
-      document.getElementById("trace-tbody").innerHTML = data.items.map(t => {
-        const exp = t.expected_output;
-        const act = t.parsed_output || {};
-        const verdict = t.exact_match ? `<span class="badge b-pass">EXACT</span>` : `<span class="badge b-fail">MISMATCH</span>`;
-        const esc = t.escalated ? `<span class="badge b-warn">YES (${t.escalation_reason || "retry"})</span>` : "no";
-        const modelShort = t.final_model.split("/")[1] || t.final_model;
+    function renderTaskTable() {
+      if (!tracesData) return;
+      const q = (document.getElementById("task-search").value || "").toLowerCase().trim();
+      const tasks = tracesData.tasks || [];
+      const filtered = tasks.filter(task => {
+        const s0 = (tracesByStageTask["stage_0_baseline"] || {})[task.task_id];
+        const s4 = (tracesByStageTask["stage_4_full_sprint"] || {})[task.task_id];
+        const s4b = (tracesByStageTask["stage_4b_unchecked_8b"] || {})[task.task_id];
+        if (activeTaskFilter === "routine" && task.complexity !== "routine") return false;
+        if (activeTaskFilter === "complex" && task.complexity !== "complex") return false;
+        if (activeTaskFilter === "s4_miss" && (!s4 || s4.exact_match)) return false;
+        if (activeTaskFilter === "s4b_fail" && (!s4b || s4b.exact_match)) return false;
+        if (activeTaskFilter === "fixed" && !(s0 && s4 && !s0.exact_match && s4.exact_match)) return false;
+        if (!q) return true;
+        const hay = `${task.task_id} ${task.category} ${task.domain} ${task.complexity} ${task.ticket_text} ${task.expected.policy_code} ${(s4 && s4.router_signals || []).join(" ")}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      const rCnt = tracesData.routine_count ?? tasks.filter(t => t.complexity === "routine").length;
+      const cCnt = tracesData.complex_count ?? tasks.filter(t => t.complexity === "complex").length;
+      document.getElementById("trace-count-pill").textContent =
+        `Showing ${filtered.length} of ${tasks.length} recorded tasks (${rCnt} routine / ${cCnt} complex)`;
+
+      const tbody = document.getElementById("task-tbody");
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="12" class="mono" style="text-align:center;color:var(--ink-muted);padding:1.2rem;">No tasks match the active filter and search query.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(task => {
+        const s0 = (tracesByStageTask["stage_0_baseline"] || {})[task.task_id];
+        const s4 = (tracesByStageTask["stage_4_full_sprint"] || {})[task.task_id];
+        const sigs = (s4 && s4.router_signals && s4.router_signals.length) ? s4.router_signals.slice(0, 2).join(", ") : "routine (no cues)";
+        const dots = STAGE_ORDER.map(sid => {
+          const tr = (tracesByStageTask[sid] || {})[task.task_id];
+          if (!tr) return `<td><span class="matrix-dot" title="${escHtml(sid)}: MISSING">—</span></td>`;
+          const ok = tr.exact_match === true;
+          return `<td><span class="matrix-dot ${ok ? "dot-ok" : "dot-err"}" title="${escHtml(sid)}: ${ok ? "EXACT" : "MISMATCH"}">${ok ? "✓" : "✕"}</span></td>`;
+        }).join("");
+        const selCls = task.task_id === selectedTaskId ? "row-selected" : "";
         return `
-          <tr class="${t.exact_match ? "" : "row-fail"}">
-            <td><code>${t.task_id}</code></td>
-            <td>${t.category}</td>
-            <td><code>${t.ground_truth_complexity}</code></td>
-            <td><code>${modelShort}</code></td>
-            <td>${esc}</td>
-            <td class="num">${t.prompt_tokens} / ${t.cached_tokens}</td>
-            <td class="num">${fmtUsd(t.live_hf_cost_usd, 6)}</td>
-            <td class="num">${Math.round(t.latency_ms)} ms</td>
-            <td>${verdict}</td>
-            <td><code>${exp.policy_code}</code> ($${exp.monetary_impact_usd}) vs <code>${act.policy_code || "ERR"}</code> ($${act.monetary_impact_usd ?? "—"})</td>
+          <tr class="clickable ${selCls}" data-task-id="${escHtml(task.task_id)}">
+            <td class="mono" style="font-weight:700;">${escHtml(task.task_id)}</td>
+            <td>
+              <span class="tag ${task.complexity === "complex" ? "tag-ochre" : "tag-teal"}">${escHtml(task.complexity)}</span>
+              <span class="mono" style="font-size:0.68rem;margin-left:0.3rem;color:var(--ink-muted);">${escHtml(task.category)}</span>
+            </td>
+            <td class="mono" style="font-size:0.67rem;color:var(--ink-muted);max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${escHtml((s4 && s4.router_signals || []).join(", "))}">${escHtml(sigs)}</td>
+            <td class="mono" style="font-size:0.69rem;font-weight:700;">${escHtml(shortModel(s4 && s4.final_model))}</td>
+            <td class="mono" style="font-size:0.69rem;">${s0 ? fmtUsd(s0.live_hf_cost_usd, 5) : "—"} → <strong>${s4 ? fmtUsd(s4.live_hf_cost_usd, 5) : "—"}</strong></td>
+            <td class="mono" style="font-size:0.69rem;">${s4 ? `${Number(s4.prompt_tokens)} / <span style="color:var(--teal);font-weight:700;">${Number(s4.cached_tokens)}</span>` : "—"}</td>
+            ${dots}
           </tr>
         `;
       }).join("");
     }
 
-    document.getElementById("sim-btn").addEventListener("click", runSimulation);
-    document.getElementById("trace-stage").addEventListener("change", loadTraces);
-    document.getElementById("trace-complexity").addEventListener("change", loadTraces);
-    document.getElementById("trace-filter").addEventListener("change", loadTraces);
+    function selectTask(taskId) {
+      selectedTaskId = taskId;
+      renderTaskTable();
+      renderTaskInspector(taskId);
+    }
 
-    loadDashboard();
+    function renderStageTraceCard(title, stageId, toneCls, trace) {
+      if (!trace) {
+        return `<div class="compare-col ${toneCls}"><div class="mono" style="font-size:0.74rem;color:var(--ink-muted);">Trace unavailable</div></div>`;
+      }
+      const fields = ["decision", "routing_queue", "approval_level", "sla_minutes", "policy_code", "monetary_impact_usd"];
+      const parsed = trace.parsed_output || {};
+      const exp = trace.expected_output || {};
+      const fm = trace.field_matches || {};
+
+      const fieldRows = fields.map(k => {
+        const ok = fm[k] === true;
+        const val = parsed[k] !== undefined ? parsed[k] : (trace.error ? "PARSE_ERR" : "—");
+        const expVal = exp[k];
+        return `
+          <div class="field-diff-row ${ok ? "" : "mismatch"}">
+            <span>${escHtml(k)}</span>
+            <span>${escHtml(val)}${ok ? "" : ` (exp: ${escHtml(expVal)})`}</span>
+          </div>
+        `;
+      }).join("");
+
+      const badge = trace.exact_match
+        ? `<span class="tag tag-pass">EXACT 6/6</span>`
+        : (!trace.schema_valid ? `<span class="tag tag-fail">SCHEMA ERR</span>` : `<span class="tag tag-fail">MISMATCH</span>`);
+
+      const cachePct = trace.prompt_tokens > 0 ? ((trace.cached_tokens / trace.prompt_tokens) * 100).toFixed(1) : "0.0";
+      const rationale = trace.error
+        ? `Error: ${trace.error}`
+        : (parsed.rationale || "No rationale recorded");
+
+      return `
+        <div class="compare-col ${toneCls}">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;flex-wrap:wrap;">
+            <strong style="font-size:0.86rem;">${escHtml(title)}</strong>
+            ${badge}
+          </div>
+          <div class="mono" style="font-size:0.7rem;color:var(--ink-muted);">
+            Model: <strong style="color:var(--ink);">${escHtml(shortModel(trace.final_model))}</strong>
+          </div>
+          <div class="mono" style="font-size:0.7rem;display:flex;justify-content:space-between;gap:0.4rem;flex-wrap:wrap;">
+            <span>Cost: <strong>${fmtUsd(trace.live_hf_cost_usd, 6)}</strong></span>
+            <span>Lat: <strong>${Math.round(trace.latency_ms)} ms</strong></span>
+          </div>
+          <div class="mono" style="font-size:0.69rem;color:var(--teal);font-weight:700;">
+            Prompt: ${trace.prompt_tokens} tok · Cached: ${trace.cached_tokens} (${cachePct}%)
+          </div>
+          <div style="display:flex;flex-direction:column;gap:0.22rem;margin-top:0.2rem;">
+            ${fieldRows}
+          </div>
+          <div style="font-size:0.74rem;color:var(--ink-muted);margin-top:0.25rem;line-height:1.45;border-top:1px dashed var(--border);padding-top:0.35rem;">
+            <strong class="mono" style="font-size:0.65rem;text-transform:uppercase;">Model Rationale:</strong> ${escHtml(rationale)}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTaskInspector(taskId) {
+      const task = tasksById[taskId];
+      if (!task) return;
+      const s0 = (tracesByStageTask["stage_0_baseline"] || {})[taskId];
+      const s4 = (tracesByStageTask["stage_4_full_sprint"] || {})[taskId];
+      const s4b = (tracesByStageTask["stage_4b_unchecked_8b"] || {})[taskId];
+
+      document.getElementById("insp-id").textContent = task.task_id;
+      const compEl = document.getElementById("insp-comp");
+      compEl.textContent = `${task.complexity.toUpperCase()} · ${task.category}`;
+      compEl.className = `tag ${task.complexity === "complex" ? "tag-ochre" : "tag-teal"}`;
+
+      const sigs = (s4 && s4.router_signals && s4.router_signals.length) ? s4.router_signals.join(", ") : "none (routed to fast_8b)";
+      document.getElementById("insp-signals").textContent = `Router signals: ${sigs}`;
+
+      if (s0 && s4 && s4.live_hf_cost_usd > 0) {
+        const ratio = s0.live_hf_cost_usd / s4.live_hf_cost_usd;
+        document.getElementById("insp-savings").textContent = `Task live cost cut: ${ratio.toFixed(1)}× (${fmtUsd(s0.live_hf_cost_usd, 5)} → ${fmtUsd(s4.live_hf_cost_usd, 5)})`;
+      }
+
+      document.getElementById("insp-ticket").textContent = task.ticket_text;
+      const metaEntries = Object.entries(task.metadata || {}).map(([k, v]) => `${k}=${v}`).join(" · ");
+      const exp = task.expected || {};
+      document.getElementById("insp-expected").innerHTML =
+        `<div><strong>CRM:</strong> ${escHtml(metaEntries)}</div>` +
+        `<div style="margin-top:0.3rem;"><strong>Expected:</strong> ${escHtml(exp.decision)} · ${escHtml(exp.routing_queue)} · ${escHtml(exp.approval_level)} · ${escHtml(exp.sla_minutes)}m · <strong>${escHtml(exp.policy_code)}</strong> · $${Number(exp.monetary_impact_usd || 0).toFixed(2)}</div>`;
+
+      document.getElementById("insp-compare").innerHTML =
+        renderStageTraceCard("Stage 0 · Baseline 70B", "stage_0_baseline", "col-base", s0) +
+        renderStageTraceCard("Stage 4 · Full Sprint", "stage_4_full_sprint", s4 && s4.exact_match ? "col-pass" : "col-fail", s4) +
+        renderStageTraceCard("Stage 4b · Unchecked 8B", "stage_4b_unchecked_8b", s4b && s4b.exact_match ? "col-pass" : "col-fail", s4b);
+    }
+
+    function setMonthlyVolume(vol) {
+      activeMonthlyVolume = vol;
+      const exp = Math.log10(vol);
+      document.getElementById("calc-vol-slider").value = exp.toFixed(2);
+      document.querySelectorAll("#vol-presets .tab-btn").forEach(btn => {
+        btn.classList.toggle("active", Number(btn.getAttribute("data-vol")) === vol);
+      });
+      updateCalculator();
+    }
+
+    function onVolumeSlider() {
+      const exp = Number(document.getElementById("calc-vol-slider").value || 6);
+      activeMonthlyVolume = Math.round(Math.pow(10, exp));
+      document.querySelectorAll("#vol-presets .tab-btn").forEach(btn => {
+        btn.classList.toggle("active", Number(btn.getAttribute("data-vol")) === activeMonthlyVolume);
+      });
+      updateCalculator();
+    }
+
+    function evaluateGateClient(stage, base, maxDrop, minSchema, minCut) {
+      if (stage.stage_id === "stage_0_baseline") {
+        return { status: "BASELINE", exitCode: 0, reason: `Baseline floor established at ${stage.accuracy_pct.toFixed(1)}%.` };
+      }
+      const reasons = [];
+      const delta = +(stage.accuracy_pct - base.accuracy_pct).toFixed(2);
+      if (delta < -maxDrop) {
+        reasons.push(`Accuracy regressed ${delta >= 0 ? "+" : ""}${delta.toFixed(1)} pp (${stage.accuracy_pct.toFixed(1)}% vs ${base.accuracy_pct.toFixed(1)}%, max drop ${maxDrop.toFixed(1)} pp).`);
+      }
+      if (stage.schema_validity_pct < minSchema) {
+        reasons.push(`Schema validity ${stage.schema_validity_pct.toFixed(1)}% below ${minSchema.toFixed(1)}%.`);
+      }
+      if (reasons.length) {
+        return { status: "FAIL_QUALITY_REGRESSION", exitCode: 1, reason: reasons.join(" ") };
+      }
+      if (stage.stage_id === "stage_4_full_sprint" && stage.cost_reduction_vs_baseline_hf < minCut) {
+        return {
+          status: "FAIL_COST_TARGET",
+          exitCode: 2,
+          reason: `Live HF cost cut ${stage.cost_reduction_vs_baseline_hf.toFixed(2)}× below target ${minCut.toFixed(1)}×.`,
+        };
+      }
+      return {
+        status: "PASS",
+        exitCode: 0,
+        reason: `Accuracy ${stage.accuracy_pct.toFixed(1)}% (${delta >= 0 ? "+" : ""}${delta.toFixed(1)} pp), schema ${stage.schema_validity_pct.toFixed(1)}%, live cut ${stage.cost_reduction_vs_baseline_hf.toFixed(2)}×.`,
+      };
+    }
+
+    function updateCalculator(explicitVol = null) {
+      if (!resultsData) return;
+      if (explicitVol !== null) activeMonthlyVolume = explicitVol;
+      const stageId = document.getElementById("calc-stage").value || "stage_4_full_sprint";
+      const stage = stagesById[stageId] || resultsData.stages[4];
+      const base = stagesById["stage_0_baseline"];
+      const vol = activeMonthlyVolume;
+      const maxDrop = Number(document.getElementById("calc-drop").value || 0);
+      const minSchema = Number(document.getElementById("calc-schema").value || 98);
+      const minCut = Math.max(1, Number(document.getElementById("calc-cut").value || 10));
+      const complexPct = Number(document.getElementById("calc-mix-slider").value || 30);
+
+      document.getElementById("calc-vol-label").textContent = vol.toLocaleString();
+      document.getElementById("calc-mix-label").textContent = `${complexPct}%`;
+
+      const hfBase = base.cost_per_request_hf_usd * vol;
+      const hfStage = stage.cost_per_request_hf_usd * vol;
+      const hfSaved = hfBase - hfStage;
+
+      const entBase = base.cost_per_request_enterprise_usd * vol;
+      const entStage = stage.cost_per_request_enterprise_usd * vol;
+      const entSaved = entBase - entStage;
+
+      const verdict = evaluateGateClient(stage, base, maxDrop, minSchema, minCut);
+      const boxCls = verdict.exitCode === 0 ? "box-pass" : "box-fail";
+      const badgeCls = verdict.status === "PASS" ? "tag-pass" : (verdict.status === "BASELINE" ? "tag-slate" : "tag-fail");
+
+      // Complex-share sensitivity using real measured Stage 4 tier costs ($0.00004415 routine / $0.00051612 complex)
+      const cRoutine = 0.00004415;
+      const cComplex = 0.00051612;
+      const p = complexPct / 100;
+      const mixCpr = (1 - p) * cRoutine + p * cComplex;
+      const mixCut = base.cost_per_request_hf_usd / mixCpr;
+      const mixOk = mixCut >= minCut;
+      const targetCpr = base.cost_per_request_hf_usd / minCut;
+      const rawCap = ((targetCpr - cRoutine) / (cComplex - cRoutine)) * 100;
+      const capText = rawCap <= 0 ? "0% cap" : (rawCap >= 100 ? "100% cap" : `${rawCap.toFixed(1)}% cap`);
+
+      document.getElementById("calc-output").innerHTML = `
+        <div class="calc-box ${boxCls}">
+          <div class="kv-k">CI Gate Verdict</div>
+          <div style="margin:0.35rem 0 0.25rem;"><span class="tag ${badgeCls}">${escHtml(verdict.status)} · exit ${verdict.exitCode}</span></div>
+          <div style="font-size:0.74rem;line-height:1.45;color:var(--ink);">${escHtml(verdict.reason)}</div>
+        </div>
+        <div class="calc-box">
+          <div class="kv-k">Monthly Live HF Spend</div>
+          <div class="mono" style="font-size:1.15rem;font-weight:700;color:var(--pass);margin:0.25rem 0;">${fmtMoney(hfStage)}</div>
+          <div class="mono" style="font-size:0.67rem;color:var(--ink-muted);">Base: ${fmtMoney(hfBase)}</div>
+          <div class="mono" style="font-size:0.68rem;font-weight:700;color:var(--accent);margin-top:0.15rem;">Saved: ${fmtMoney(hfSaved)} / mo</div>
+        </div>
+        <div class="calc-box">
+          <div class="kv-k">Monthly Enterprise 3-Tier Eq.</div>
+          <div class="mono" style="font-size:1.15rem;font-weight:700;color:var(--teal);margin:0.25rem 0;">${fmtMoney(entStage)}</div>
+          <div class="mono" style="font-size:0.67rem;color:var(--ink-muted);">Base: ${fmtMoney(entBase)}</div>
+          <div class="mono" style="font-size:0.68rem;font-weight:700;color:var(--teal);margin-top:0.15rem;">Saved: ${fmtMoney(entSaved)} / mo</div>
+        </div>
+        <div class="calc-box ${mixOk ? "" : "box-fail"}">
+          <div class="kv-k">Stage 4 @ ${complexPct}% Complex Mix</div>
+          <div class="mono" style="font-size:1.12rem;font-weight:700;margin:0.25rem 0;color:${mixOk ? "var(--pass)" : "var(--fail)"};">${mixCut.toFixed(2)}× cut</div>
+          <div class="mono" style="font-size:0.67rem;color:var(--ink-muted);">${fmtUsd(mixCpr, 6)}/req · ${fmtMoney(mixCpr * vol)}/mo</div>
+          <div class="mono" style="font-size:0.66rem;font-weight:700;margin-top:0.15rem;color:${mixOk ? "var(--ink-muted)" : "var(--fail)"};">${mixOk ? `Meets ≥${minCut.toFixed(1)}× (${capText})` : `Below ${minCut.toFixed(1)}× (${capText})`}</div>
+        </div>
+      `;
+    }
+
+    function renderBenchmarkSection(data) {
+      const stages = data.stages || [];
+      const base = stages[0];
+      const maxWall = Math.max(...stages.map(s => s.wall_clock_seconds));
+      const logMin = Math.log10(0.000035);
+      const logMax = Math.log10(base.cost_per_request_hf_usd * 1.1);
+
+      document.getElementById("chart-cost").innerHTML = stages.map(s => {
+        const logPct = Math.max(8, Math.min(100, ((Math.log10(s.cost_per_request_hf_usd) - logMin) / (logMax - logMin)) * 100));
+        const barCls = s.gate.status === "FAIL_QUALITY_REGRESSION" ? "bar-fail" : (s.stage_id === "stage_4_full_sprint" ? "bar-up" : (s.stage_id === "stage_0_baseline" ? "bar-base" : "bar-ochre"));
+        const label = `${s.cost_reduction_vs_baseline_hf.toFixed(2)}× cut`;
+        const inside = logPct >= 26;
+        return `
+          <div class="bar-row">
+            <div class="bar-meta">
+              <span class="mono" style="font-size:0.72rem;">${escHtml(s.stage_id)}</span>
+              <span class="mono" style="font-size:0.72rem;">${fmtUsd(s.cost_per_request_hf_usd, 6)} (${s.cost_reduction_vs_baseline_hf.toFixed(2)}×)</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill ${barCls}" style="width:${logPct.toFixed(1)}%;">${inside ? label : ""}</div>
+              ${inside ? "" : `<span class="bar-ext-label">${label}</span>`}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("chart-latency").innerHTML = stages.map(s => {
+        const pct = Math.max(4, (s.wall_clock_seconds / maxWall) * 100);
+        const barCls = s.concurrency > 1 ? "bar-teal" : "bar-ochre";
+        const label = `${s.wall_clock_speedup_vs_baseline.toFixed(2)}× (${s.throughput_rps.toFixed(2)} rps)`;
+        const inside = pct >= 34;
+        return `
+          <div class="bar-row">
+            <div class="bar-meta">
+              <span class="mono" style="font-size:0.72rem;">${escHtml(s.stage_id)} (c=${s.concurrency})</span>
+              <span class="mono" style="font-size:0.72rem;">${s.wall_clock_seconds.toFixed(2)}s · p50 ${Math.round(s.latency_p50_ms)} / p95 ${Math.round(s.latency_p95_ms)}ms</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill ${barCls}" style="width:${pct.toFixed(1)}%;">${inside ? label : ""}</div>
+              ${inside ? "" : `<span class="bar-ext-label">${label}</span>`}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("chart-accuracy").innerHTML = stages.map(s => {
+        const barCls = s.gate.status === "FAIL_QUALITY_REGRESSION" ? "bar-fail" : (s.stage_id === "stage_4_full_sprint" ? "bar-up" : "bar-teal");
+        const deltaStr = s.stage_id === "stage_0_baseline" ? "BASELINE" : `${s.accuracy_delta_pp >= 0 ? "+" : ""}${s.accuracy_delta_pp.toFixed(1)} pp`;
+        return `
+          <div class="bar-row">
+            <div class="bar-meta">
+              <span class="mono" style="font-size:0.73rem;">${escHtml(s.stage_name)}</span>
+              <span class="mono" style="font-size:0.73rem;"><strong>${s.accuracy_pct.toFixed(1)}%</strong> (${deltaStr}) · R ${s.routine_accuracy_pct.toFixed(1)}% / C ${s.complex_accuracy_pct.toFixed(1)}% · CI ${WILSON_CI[s.stage_id] || "—"}</span>
+            </div>
+            <div class="bar-track">
+              <div class="baseline-marker" style="left:${base.accuracy_pct}%;" title="Stage 0 Baseline Floor: ${base.accuracy_pct}%"></div>
+              <div class="bar-fill ${barCls}" style="width:${s.accuracy_pct}%;">${s.accuracy_pct.toFixed(1)}% (Complex ${s.complex_accuracy_pct.toFixed(0)}%)</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("bench-tbody").innerHTML = stages.map(s => {
+        const rowCls = s.stage_id === "stage_4_full_sprint" ? "row-stage-pass" : (s.gate.status === "FAIL_QUALITY_REGRESSION" ? "row-stage-fail" : "");
+        const modelsStr = Object.entries(s.models_used || {}).map(([m, n]) => `${shortModel(m)} (${n})`).join(" + ");
+        const gateLabel = s.gate.status === "PASS"
+          ? `<span class="tag tag-pass">PASS · exit 0</span>`
+          : s.gate.status === "BASELINE"
+          ? `<span class="tag tag-slate">BASELINE</span>`
+          : `<span class="tag tag-fail">${s.stage_id === "stage_4b_unchecked_8b" ? "REJECT 4b · exit 1" : "REJECT S3 · exit 1"}</span>`;
+        return `
+          <tr class="${rowCls}">
+            <td>
+              <strong>${escHtml(s.stage_name)}</strong><br />
+              <span class="mono" style="font-size:0.66rem;color:var(--ink-muted);">${escHtml(modelsStr)} · c=${s.concurrency}</span>
+            </td>
+            <td class="mono" style="font-weight:700;">${fmtUsd(s.cost_per_request_hf_usd, 6)}</td>
+            <td class="mono" style="font-weight:700;">${s.cost_reduction_vs_baseline_hf.toFixed(2)}×</td>
+            <td class="mono">${fmtUsd(s.cost_per_request_enterprise_usd, 5)}</td>
+            <td class="mono">${s.wall_clock_seconds.toFixed(2)}s</td>
+            <td class="mono" style="font-weight:700;">${s.wall_clock_speedup_vs_baseline.toFixed(2)}×</td>
+            <td class="mono">${Math.round(s.latency_p50_ms)} / ${Math.round(s.latency_p95_ms)}</td>
+            <td class="mono">${Math.round(s.avg_prompt_tokens)} / <strong>${s.cache_hit_token_pct.toFixed(1)}%</strong></td>
+            <td class="mono"><strong>${s.accuracy_pct.toFixed(1)}%</strong> (${s.routine_accuracy_pct.toFixed(0)}/${s.complex_accuracy_pct.toFixed(0)})</td>
+            <td class="mono" style="font-size:0.69rem;">${WILSON_CI[s.stage_id] || "—"}</td>
+            <td class="mono">${s.schema_validity_pct.toFixed(1)}%</td>
+            <td>${gateLabel}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function updateFilterButtonCounts() {
+      if (!tracesData) return;
+      const tasks = tracesData.tasks || [];
+      const counts = {
+        all: tasks.length,
+        routine: tasks.filter(t => t.complexity === "routine").length,
+        complex: tasks.filter(t => t.complexity === "complex").length,
+        s4_miss: tasks.filter(t => { const tr = (tracesByStageTask["stage_4_full_sprint"] || {})[t.task_id]; return tr && !tr.exact_match; }).length,
+        s4b_fail: tasks.filter(t => { const tr = (tracesByStageTask["stage_4b_unchecked_8b"] || {})[t.task_id]; return tr && !tr.exact_match; }).length,
+        fixed: tasks.filter(t => {
+          const s0 = (tracesByStageTask["stage_0_baseline"] || {})[t.task_id];
+          const s4 = (tracesByStageTask["stage_4_full_sprint"] || {})[t.task_id];
+          return s0 && s4 && !s0.exact_match && s4.exact_match;
+        }).length,
+      };
+      const labels = {
+        all: `All (${counts.all})`,
+        routine: `Routine (${counts.routine})`,
+        complex: `Complex (${counts.complex})`,
+        s4_miss: `Stage 4 Misses (${counts.s4_miss})`,
+        s4b_fail: `Stage 4b Failures (${counts.s4b_fail})`,
+        fixed: `Fixed vs Baseline (${counts.fixed})`,
+      };
+      document.querySelectorAll("#task-filters .tab-btn").forEach(btn => {
+        const key = btn.getAttribute("data-filter");
+        if (key && labels[key]) btn.textContent = labels[key];
+      });
+    }
+
+    async function hydrateAll() {
+      const errBanner = document.getElementById("load-error");
+      try {
+        const [resResp, trResp] = await Promise.all([
+          fetch("./data/results.json"),
+          fetch("./data/traces.json"),
+        ]);
+        if (!resResp.ok) throw new Error(`Failed to fetch ./data/results.json (HTTP ${resResp.status})`);
+        if (!trResp.ok) throw new Error(`Failed to fetch ./data/traces.json (HTTP ${trResp.status})`);
+
+        resultsData = await resResp.json();
+        tracesData = await trResp.json();
+
+        for (const s of (resultsData.stages || [])) {
+          stagesById[s.stage_id] = s;
+        }
+        for (const t of (tracesData.tasks || [])) {
+          tasksById[t.task_id] = t;
+        }
+        for (const tr of (tracesData.traces || [])) {
+          if (!tracesByStageTask[tr.stage_id]) tracesByStageTask[tr.stage_id] = {};
+          tracesByStageTask[tr.stage_id][tr.task_id] = tr;
+        }
+
+        // Hydrate KPIs from results.json
+        const base = stagesById["stage_0_baseline"];
+        const s4 = stagesById["stage_4_full_sprint"];
+        if (base && s4) {
+          document.getElementById("kpi-cost-cut").textContent = `${s4.cost_reduction_vs_baseline_hf.toFixed(2)}×`;
+          document.getElementById("kpi-cost-sub").textContent = `${fmtUsd(base.cost_per_request_hf_usd, 6)} → ${fmtUsd(s4.cost_per_request_hf_usd, 6)} / req · ${s4.cost_reduction_vs_baseline_enterprise.toFixed(2)}× ent. eq.`;
+          document.getElementById("kpi-speedup").textContent = `${s4.wall_clock_speedup_vs_baseline.toFixed(2)}×`;
+          document.getElementById("kpi-speedup-sub").textContent = `${base.wall_clock_seconds.toFixed(2)}s → ${s4.wall_clock_seconds.toFixed(2)}s · ${s4.throughput_rps.toFixed(2)} req/s · p50 ${Math.round(s4.latency_p50_ms)}ms`;
+          document.getElementById("kpi-acc").textContent = `${base.accuracy_pct.toFixed(1)}% → ${s4.accuracy_pct.toFixed(1)}%`;
+          document.getElementById("kpi-acc-sub").textContent = `Complex ${s4.complex_accuracy_pct.toFixed(1)}% (15/15) · Schema ${s4.schema_validity_pct.toFixed(1)}%`;
+          document.getElementById("kpi-cache").textContent = `${s4.cache_hit_token_pct.toFixed(1)}%`;
+          document.getElementById("runtime-pill").innerHTML = `<span class="pulse-dot"></span> ${resultsData.dataset_size} Tasks × ${resultsData.stages.length} Stages (300 Live Calls) · ${escHtml(resultsData.generated_at)}`;
+        }
+
+        // Populate calculator stage selector
+        const sel = document.getElementById("calc-stage");
+        sel.innerHTML = (resultsData.stages || []).map(s => `<option value="${escHtml(s.stage_id)}">${escHtml(s.stage_name)}</option>`).join("");
+        sel.value = "stage_4_full_sprint";
+
+        renderFlowStage();
+        if (flowPlaying) {
+          restartFlowTimer();
+        } else {
+          document.getElementById("btn-play-pause").textContent = "Play Animation";
+          document.querySelectorAll(".flow-active").forEach(el => el.classList.add("flow-paused"));
+          const svg = document.getElementById("sprint-svg");
+          if (svg && typeof svg.pauseAnimations === "function") svg.pauseAnimations();
+        }
+        updateFilterButtonCounts();
+        renderTaskTable();
+        renderTaskInspector(selectedTaskId);
+        setMonthlyVolume(1000000);
+        renderBenchmarkSection(resultsData);
+      } catch (err) {
+        errBanner.style.display = "block";
+        errBanner.textContent = `Data hydration error: ${err.message}. Serve this directory over HTTP (e.g., uv run cost-sprint serve or python3 -m http.server -d ui) so ./data/results.json and ./data/traces.json can load.`;
+      }
+    }
+
+    document.getElementById("task-tbody").addEventListener("click", (e) => {
+      const tr = e.target.closest("tr[data-task-id]");
+      if (tr) selectTask(tr.getAttribute("data-task-id"));
+    });
+
+    hydrateAll();
   </script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 """Six-stage Cost & Latency Sprint execution engine.
 
 Stages:
-  Stage 0  (stage_0_baseline):             Sequential, full uncached ~3.2k-token handbook, 100% Llama-3.3-70B.
+  Stage 0  (stage_0_baseline):             Sequential, full uncached ~4.0k-token handbook, 100% Llama-3.3-70B.
   Stage 1  (stage_1_prefix_cache_compact): Sequential, canonical prefix + compact domain retrieval, 100% Llama-3.3-70B.
   Stage 2  (stage_2_async_batching):       Async micro-batching (c=10, prefix-grouped), compact prefix, 100% Llama-3.3-70B.
   Stage 3  (stage_3_complexity_routing):   Sequential, compact prefix, complexity routing (8B routine / 70B complex) + 1x escalation.
@@ -49,7 +49,7 @@ SPRINT_STAGES: tuple[StageConfig, ...] = (
     StageConfig(
         stage_id="stage_0_baseline",
         stage_name="Stage 0 — Slow Expensive Baseline",
-        description="Sequential (c=1), full uncached ~3.2k-token handbook with dynamic header on Llama-3.3-70B-Instruct.",
+        description="Sequential (c=1), full uncached ~4.0k-token handbook with dynamic header on Llama-3.3-70B-Instruct.",
         use_compact_cached_prompt=False,
         group_by_prefix=False,
         concurrency=1,
@@ -73,7 +73,7 @@ SPRINT_STAGES: tuple[StageConfig, ...] = (
     StageConfig(
         stage_id="stage_2_async_batching",
         stage_name="Stage 2 — Async Concurrent Batching",
-        description="Domain-grouped async micro-batching (c=10) + Stage 1 prefix caching & compact retrieval on Llama-3.3-70B-Instruct.",
+        description="Async concurrent micro-batching (c=10) + Stage 1 prefix-sorted caching & compact retrieval on Llama-3.3-70B-Instruct.",
         use_compact_cached_prompt=True,
         group_by_prefix=True,
         concurrency=10,
@@ -277,7 +277,7 @@ async def run_stage(
         prepared.append((idx, task, prompt))
 
     if stage.group_by_prefix:
-        # Sort by prefix_key so identical system prefixes hit warm KV caches back-to-back.
+        # Sort by prefix_key so identical system prefixes cluster together in dispatch order.
         prepared.sort(key=lambda item: (item[2].prefix_key, item[1].task_id))
 
     t0 = time.perf_counter()
@@ -294,7 +294,7 @@ async def run_stage(
                 trace = await execute_task(client, stage, task, prompt)
                 return idx, trace
 
-        # Warm the first item per prefix group briefly when batching, then dispatch all tasks under semaphore.
+        # Dispatch prefix-sorted tasks concurrently under bounded semaphore.
         coros = [_worker(idx, task, prompt) for idx, task, prompt in prepared]
         ordered_traces = list(await asyncio.gather(*coros))
 

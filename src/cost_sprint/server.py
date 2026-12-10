@@ -16,7 +16,9 @@ ROOT_DIR = Path(__file__).resolve().parents[2]
 DEFAULT_RESULTS_PATH = ROOT_DIR / "bench" / "results" / "results.json"
 DEFAULT_TRACES_PATH = ROOT_DIR / "bench" / "results" / "live_sprint_traces.jsonl"
 UI_INDEX_PATH = ROOT_DIR / "ui" / "index.html"
+UI_TRACES_JSON_PATH = ROOT_DIR / "ui" / "data" / "traces.json"
 ARCH_SVG_PATH = ROOT_DIR / "doc" / "architecture.svg"
+ARCH_EXCAL_PATH = ROOT_DIR / "doc" / "architecture.excalidraw"
 
 
 class GateSimulationRequest(BaseModel):
@@ -62,10 +64,35 @@ def create_app(
         return HTMLResponse(UI_INDEX_PATH.read_text(encoding="utf-8"))
 
     @app.get("/doc/architecture.svg")
+    @app.get("/architecture.svg")
     def architecture_svg() -> FileResponse:
         if not ARCH_SVG_PATH.exists():
             raise HTTPException(status_code=404, detail="Architecture SVG not found")
         return FileResponse(ARCH_SVG_PATH, media_type="image/svg+xml")
+
+    @app.get("/architecture.excalidraw")
+    def architecture_excalidraw() -> FileResponse:
+        if not ARCH_EXCAL_PATH.exists():
+            raise HTTPException(status_code=404, detail="Architecture Excalidraw not found")
+        return FileResponse(ARCH_EXCAL_PATH, media_type="application/json")
+
+    @app.get("/data/results.json")
+    def static_results_json() -> dict[str, Any]:
+        return _get_results().model_dump(mode="json")
+
+    @app.get("/data/traces.json")
+    def static_traces_json() -> Any:
+        if traces_path == DEFAULT_TRACES_PATH and UI_TRACES_JSON_PATH.exists():
+            return FileResponse(UI_TRACES_JSON_PATH, media_type="application/json")
+        traces = _get_traces()
+        task_complexities = {t.task_id: t.ground_truth_complexity for t in traces}
+        return {
+            "dataset_size": len(task_complexities),
+            "routine_count": sum(1 for c in task_complexities.values() if c == "routine"),
+            "complex_count": sum(1 for c in task_complexities.values() if c == "complex"),
+            "tasks": [],
+            "traces": [t.model_dump(mode="json") for t in traces],
+        }
 
     @app.get("/api/results")
     def get_results() -> dict[str, Any]:
