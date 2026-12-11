@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cost &amp; Latency Sprint — 12.10× Lower LLM Cost with a Blocking CI Quality Gate</title>
+  <title>Cost &amp; Latency Sprint — 12.10× Lower LLM Cost with an Offline CI Quality Gate</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -72,7 +72,7 @@
       background-size: 20px 20px;
       color: var(--ink);
       line-height: 1.62;
-      padding-bottom: 5rem;
+      padding-bottom: 4.5rem;
       -webkit-font-smoothing: antialiased;
     }
 
@@ -110,8 +110,6 @@
     [data-theme="dark"] .btn-ochre { background: #F59E0B; color: #0F172A; }
     .btn-slate { background: #0F172A; color: #FFFFFF; }
     [data-theme="dark"] .btn-slate { background: #E2E8F0; color: #0F172A; }
-    .btn-pass { background: var(--pass); color: #FFFFFF; }
-    .btn-fail { background: var(--fail); color: #FFFFFF; }
     .btn-secondary { background: var(--bg-subtle); }
 
     .sticky-toc {
@@ -140,7 +138,7 @@
       display: inline-flex; align-items: center; gap: 0.45rem; font-family: "Martian Mono", monospace; font-size: 0.69rem; font-weight: 600;
       padding: 0.28rem 0.68rem; background: var(--bg-card); color: var(--ink); border: 2px solid var(--border); box-shadow: var(--shadow-sm);
     }
-    .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--pass); display: inline-block; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); display: inline-block; }
     h1 { font-size: clamp(1.95rem, 3.4vw, 2.75rem); font-weight: 800; line-height: 1.12; letter-spacing: -0.03em; margin-bottom: 0.85rem; max-width: 28ch; }
     .hero-sub { font-family: "Newsreader", Georgia, serif; font-size: clamp(1.1rem, 1.75vw, 1.28rem); line-height: 1.6; color: var(--ink-muted); max-width: 72ch; margin-bottom: 1.25rem; }
     .hero-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 1.4rem; }
@@ -148,16 +146,18 @@
     .card { background: var(--bg-card); border: 2px solid var(--border); box-shadow: var(--shadow); padding: 1.25rem; }
     .kpi-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
     .kpi-card { padding: 1rem 1.15rem; border-top: 5px solid var(--accent); }
-    .kpi-val { font-family: "Martian Mono", monospace; font-size: 1.38rem; font-weight: 700; }
+    .kpi-val { font-family: "Martian Mono", monospace; font-size: 1.34rem; font-weight: 700; }
     .kpi-label { font-size: 0.84rem; font-weight: 700; margin-top: 0.22rem; }
     .kpi-sub { font-family: "Martian Mono", monospace; font-size: 0.67rem; color: var(--ink-muted); margin-top: 0.25rem; line-height: 1.45; }
 
     .pipeline-bar {
       margin-top: 1.2rem; background: var(--bg-code); color: var(--text-code); border: 2px solid var(--border); box-shadow: var(--shadow);
-      padding: 0.82rem 1.1rem; display: flex; align-items: center; justify-content: space-between; gap: 0.55rem; flex-wrap: wrap;
+      padding: 0.82rem 1.1rem; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;
     }
-    .pipe-step { display: inline-flex; align-items: center; gap: 0.4rem; font-family: "Martian Mono", monospace; font-size: 0.7rem; font-weight: 600; }
-    .pipe-num { background: #D97706; color: #0F172A; padding: 0.1rem 0.36rem; font-weight: 700; font-size: 0.64rem; }
+    .pipe-step { display: inline-flex; align-items: center; gap: 0.36rem; font-family: "Martian Mono", monospace; font-size: 0.68rem; font-weight: 600; }
+    .pipe-num { background: #D97706; color: #0F172A; padding: 0.1rem 0.34rem; font-weight: 700; font-size: 0.62rem; }
+    .pipe-num.pipe-fail { background: #DC2626; color: #FFFFFF; }
+    .pipe-num.pipe-pass { background: #059669; color: #FFFFFF; }
     .pipe-arrow { color: #F59E0B; font-weight: 800; }
 
     .story-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-top: 1.2rem; }
@@ -189,15 +189,15 @@
     .problem-card p { font-size: 0.88rem; color: var(--ink-muted); }
     .problem-stat { font-family: "Martian Mono", monospace; font-size: 0.69rem; font-weight: 700; padding: 0.38rem 0.58rem; background: var(--bg-subtle); border: 1.5px solid var(--border); }
 
-    /* Interactive Viewer & Excalidraw */
+    /* Interactive Viewer & Under-the-Hood Walkthrough */
     .arch-toolbar {
       display: flex; align-items: center; justify-content: space-between; gap: 0.7rem; flex-wrap: wrap;
       background: var(--bg-subtle); border: 2px solid var(--border); border-bottom: none; padding: 0.65rem 0.9rem;
     }
     .tab-group { display: flex; gap: 0.4rem; flex-wrap: wrap; }
     .tab-btn {
-      font-family: "Martian Mono", monospace; font-size: 0.7rem; font-weight: 700;
-      padding: 0.38rem 0.7rem; border: 2px solid var(--border); background: var(--bg-card); color: var(--ink);
+      font-family: "Martian Mono", monospace; font-size: 0.69rem; font-weight: 700;
+      padding: 0.38rem 0.68rem; border: 2px solid var(--border); background: var(--bg-card); color: var(--ink);
       cursor: pointer; box-shadow: var(--shadow-sm);
     }
     .tab-btn.active { background: #B45309; color: #FFFFFF; }
@@ -211,16 +211,74 @@
     .arch-img { display: block; width: 100%; max-width: 1220px; height: auto; transform-origin: top left; transition: transform 0.15s ease; }
 
     .stepper-bar {
-      display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap;
+      display: flex; align-items: center; gap: 0.38rem; flex-wrap: wrap;
       padding: 0.65rem 0.9rem; background: var(--bg-card); border-left: 2px solid var(--border); border-right: 2px solid var(--border);
       border-bottom: 2px solid var(--border);
     }
     .stage-callout {
       padding: 0.85rem 1.05rem; background: var(--bg-subtle); border: 2px solid var(--border); border-top: none;
-      box-shadow: var(--shadow); display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;
+      display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;
     }
     .stage-callout.callout-fail { background: var(--fail-soft); }
     .stage-callout.callout-pass { background: var(--pass-soft); }
+
+    .under-hood-card {
+      background: var(--bg-card); border: 2px solid var(--border); border-top: none;
+      box-shadow: var(--shadow); padding: 1.25rem;
+    }
+    .hood-header {
+      display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap;
+      padding-bottom: 0.75rem; margin-bottom: 1rem; border-bottom: 2px dashed var(--border);
+    }
+    .hood-grid { display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 1.15rem; align-items: start; }
+    .hood-steps { list-style: none; display: flex; flex-direction: column; gap: 0.65rem; }
+    .hood-step {
+      display: grid; grid-template-columns: 28px 1fr; gap: 0.65rem; align-items: start;
+      padding: 0.65rem 0.75rem; background: var(--bg-subtle); border: 1.5px solid var(--border);
+    }
+    .hood-step-num {
+      font-family: "Martian Mono", monospace; font-size: 0.68rem; font-weight: 700;
+      width: 24px; height: 24px; display: flex; align-items: center; justify-content: center;
+      background: #B45309; color: #FFFFFF; border: 1.5px solid var(--border); flex-shrink: 0; margin-top: 0.08rem;
+    }
+    [data-theme="dark"] .hood-step-num { background: #F59E0B; color: #0F172A; }
+    .hood-step-title { font-size: 0.88rem; font-weight: 800; color: var(--ink); margin-bottom: 0.18rem; }
+    .hood-step-body { font-size: 0.83rem; color: var(--ink-muted); line-height: 1.52; }
+
+    .visual-diagram {
+      margin-top: 0.85rem; padding: 0.75rem 0.85rem; background: var(--bg-subtle); border: 1.5px solid var(--border);
+    }
+    .visual-diagram-label {
+      font-family: "Martian Mono", monospace; font-size: 0.64rem; font-weight: 700; text-transform: uppercase;
+      color: var(--accent); margin-bottom: 0.45rem;
+    }
+    .prompt-strip { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: stretch; }
+    .pseg {
+      font-family: "Martian Mono", monospace; font-size: 0.66rem; font-weight: 700;
+      padding: 0.34rem 0.55rem; border: 1.5px solid var(--border);
+    }
+    .pseg-bust { background: var(--fail-soft); color: var(--fail); }
+    .pseg-static { background: var(--teal-soft); color: var(--teal); }
+    .pseg-var { background: var(--accent-soft); color: var(--accent); }
+    .pseg-neutral { background: var(--bg-card); color: var(--ink); }
+
+    .math-box {
+      padding: 0.85rem 0.95rem; background: var(--bg-subtle); border: 2px solid var(--border);
+      margin-bottom: 0.85rem;
+    }
+    .math-title {
+      font-family: "Martian Mono", monospace; font-size: 0.67rem; font-weight: 700;
+      text-transform: uppercase; color: var(--accent); margin-bottom: 0.45rem;
+    }
+    .math-lines { display: flex; flex-direction: column; gap: 0.3rem; font-family: "Martian Mono", monospace; font-size: 0.71rem; line-height: 1.5; }
+    .math-row { display: flex; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; border-bottom: 1px dashed rgba(71, 85, 105, 0.35); padding-bottom: 0.24rem; }
+    .math-row:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .worked-example {
+      margin-top: 0.85rem; padding: 0.78rem 0.88rem; background: var(--bg-card); border: 2px solid var(--border);
+      border-left: 5px solid var(--teal); font-size: 0.81rem; line-height: 1.52;
+    }
+    .worked-example.ex-fail { border-left-color: var(--fail); }
 
     /* SVG Pulse Animations */
     @keyframes dashFlow {
@@ -245,7 +303,6 @@
       padding: 0.5rem 0.68rem; border: 2px solid var(--border); background: var(--bg-card); color: var(--ink);
     }
     input[type="range"] { width: 100%; accent-color: #B45309; cursor: pointer; }
-    .wb-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 1rem; align-items: start; }
     .compare-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.85rem; margin-top: 0.9rem; }
     .compare-col { border: 2px solid var(--border); background: var(--bg-subtle); padding: 0.85rem; display: flex; flex-direction: column; gap: 0.45rem; }
     .compare-col.col-pass { border-top: 5px solid var(--pass); }
@@ -305,11 +362,16 @@
 
     pre.code-panel {
       background: var(--bg-code); color: var(--text-code); border: 2px solid var(--border);
-      padding: 0.9rem; overflow-x: auto; font-family: "Martian Mono", monospace; font-size: 0.71rem; line-height: 1.55;
+      padding: 0.9rem; overflow-x: auto; font-family: "Martian Mono", monospace; font-size: 0.7rem; line-height: 1.54;
     }
     .footnote {
-      margin-top: 1.1rem; padding: 0.8rem 1rem; background: var(--bg-subtle); border: 1.5px solid var(--border);
+      margin-top: 1.1rem; padding: 0.85rem 1rem; background: var(--bg-subtle); border: 1.5px solid var(--border);
       font-family: "Martian Mono", monospace; font-size: 0.68rem; color: var(--ink-muted); line-height: 1.62;
+    }
+    .page-footer {
+      margin-top: 2.2rem; padding-top: 1rem; border-top: 2px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;
+      font-family: "Martian Mono", monospace; font-size: 0.68rem; color: var(--ink-muted);
     }
     .error-banner {
       display: none; margin: 1rem 0; padding: 0.8rem 1rem; border: 2px solid var(--border);
@@ -318,7 +380,7 @@
 
     @media (max-width: 980px) {
       .kpi-strip, .grid-3, .compare-grid, .calc-grid { grid-template-columns: repeat(2, 1fr); }
-      .story-grid, .grid-2, .wb-grid { grid-template-columns: 1fr; }
+      .story-grid, .grid-2, .hood-grid { grid-template-columns: 1fr; }
     }
     @media (max-width: 620px) {
       .kpi-strip, .grid-3, .compare-grid, .calc-grid { grid-template-columns: 1fr; }
@@ -333,7 +395,7 @@
         <span>Cost &amp; Latency Sprint</span>
       </a>
       <div class="nav-links">
-        <a class="btn btn-ochre" href="#workbench">Inspect 50-Task Workbench</a>
+        <a class="btn btn-ochre" href="#workbench">Inspect 50-Ticket Workbench</a>
         <a class="btn btn-secondary" href="https://github.com/ritwikareddykancharla/cost-latency-sprint" target="_blank" rel="noopener">GitHub Repo</a>
         <button class="btn btn-secondary" id="theme-toggle" type="button" onclick="toggleTheme()">Dark Mode</button>
       </div>
@@ -342,12 +404,12 @@
 
   <nav class="sticky-toc">
     <div class="container sticky-toc-inner">
-      <span class="toc-label">Blueprint</span>
-      <a class="toc-chip" href="#problem">§01 Problem</a>
-      <a class="toc-chip" href="#architecture">§02 Animated 5-Stage Waterfall &amp; Architecture</a>
-      <a class="toc-chip" href="#workbench">§03 Routing &amp; Quality-Gate Workbench</a>
-      <a class="toc-chip" href="#benchmark">§04 Live 300-Call Eval</a>
-      <a class="toc-chip" href="#tradeoffs">§05 Engineering Trade-Offs</a>
+      <span class="toc-label">Contents</span>
+      <a class="toc-chip" href="#problem">§01 Bottlenecks</a>
+      <a class="toc-chip" href="#architecture">§02 How It Works</a>
+      <a class="toc-chip" href="#workbench">§03 Ticket Workbench</a>
+      <a class="toc-chip" href="#benchmark">§04 300-Call Benchmark</a>
+      <a class="toc-chip" href="#tradeoffs">§05 Trade-Offs &amp; Limits</a>
     </div>
   </nav>
 
@@ -357,137 +419,139 @@
     <!-- HERO -->
     <section class="hero">
       <div class="hero-top-row">
-        <span class="eyebrow">FinOps &amp; Inference Blueprint · Prefix Cache + Async c=10 + Complexity Router</span>
-        <span class="runtime-pill" id="runtime-pill"><span class="pulse-dot"></span> 300 Live HF Router Calls · Static CloudFront/S3 &amp; FastAPI Ready</span>
+        <span class="eyebrow">LLM Cost &amp; Latency Optimization · Case Study</span>
+        <span class="runtime-pill" id="runtime-pill"><span class="status-dot"></span> 50 Synthetic Tickets × 6 Stages (300 Recorded Calls) · 2026-12-09</span>
       </div>
-      <h1>12.10× Lower LLM Cost &amp; 10.67× Faster Batch Throughput — With a Blocking CI Quality Gate</h1>
-      <p class="hero-sub" style="margin-bottom:1rem;">Most LLM cost-cutting sprints stop at swapping in a cheap 8B model—then silently hemorrhage accuracy on multi-clause compliance, legal overrides, and billing arithmetic until production breaks.</p>
+      <h1>12.10× Lower LLM Cost &amp; 10.67× Faster Batch Throughput, Verified by an Offline CI Gate</h1>
+      <p class="hero-sub" style="margin-bottom:1rem;">Swapping a 70B model for an 8B model cuts spend immediately—and loses accuracy on the multi-clause compliance, legal override, and billing arithmetic tickets where mistakes cost money.</p>
 
       <div class="card" style="margin-bottom:1.25rem;padding:1.25rem 1.4rem;border-left:5px solid #B45309;">
-        <p style="font-size:0.95rem;font-weight:700;color:var(--ink);margin-bottom:0.65rem;">Built a 4-stage LLM cost &amp; latency optimization pipeline (Python, asyncio, Pydantic v2, FastAPI, HF Inference Router) evaluated across 50 deterministic enterprise compliance &amp; triage tasks × 6 stages (300 live completions):</p>
+        <p style="font-size:0.95rem;font-weight:700;color:var(--ink);margin-bottom:0.65rem;">This project applies four optimizations in sequence to a 50-ticket synthetic enterprise triage benchmark (35 routine, 15 complex) and records all 300 completions across 6 evaluation stages:</p>
         <ul style="margin:0 0 0.9rem 1.25rem;font-size:0.91rem;color:var(--ink-muted);line-height:1.6;">
-          <li style="margin-bottom:0.4rem;"><strong>Compact policy retrieval + canonical prefix caching:</strong> Strips cache-busting per-request system headers, prefix-sorts by domain, and injects only governing handbook chapters (<span class="mono" style="font-size:0.8rem;">4,176 → 1,078</span> avg prompt tokens, <strong>−74.2%</strong>).</li>
-          <li style="margin-bottom:0.4rem;"><strong>Bounded async micro-batching (<span class="mono" style="font-size:0.8rem;">asyncio.Semaphore(10)</span>):</strong> Cuts 50-task batch wall-clock time <strong>8.29× isolated</strong> (Stage 1→2: <span class="mono" style="font-size:0.8rem;">80.89s → 9.76s</span>) and <strong>10.67× combined</strong> (Stage 0→4: <span class="mono" style="font-size:0.8rem;">112.52s → 10.54s</span>) while holding per-request <span class="mono" style="font-size:0.8rem;">p50</span> at <strong>884 ms</strong> (<span class="mono" style="font-size:0.8rem;">p95</span> 4,464 ms on Qwen-72B complex tickets).</li>
-          <li style="margin-bottom:0.4rem;"><strong>Zero-leakage complexity router + optimal complex tier:</strong> Inspects only runtime ticket text &amp; CRM flags to route 35 routine tickets to cached <span class="mono" style="font-size:0.8rem;">Llama-3.1-8B</span> (<span class="mono" style="font-size:0.8rem;">$0.0000442/req</span>, 59.3% cached) and 15 complex multi-clause tickets to <span class="mono" style="font-size:0.8rem;">Qwen2.5-72B</span> (<span class="mono" style="font-size:0.8rem;">$0.0005161/req</span>, 15/15 exact, 0% cached).</li>
-          <li style="margin-bottom:0.4rem;"><strong>Blocking CI quality &amp; cost gate (<span class="mono" style="font-size:0.8rem;">cost-sprint gate</span>):</strong> Passes Stage 4 (<span class="mono" style="font-size:0.8rem;">exit 0</span>) and automatically rejects unchecked 8B-only Stage 4b (<span class="mono" style="font-size:0.8rem;">exit 1</span>) when complex accuracy collapses to <strong>60.0% (9/15)</strong>.</li>
+          <li style="margin-bottom:0.4rem;"><strong>Compact retrieval + canonical prefix caching:</strong> Strips per-request <span class="mono" style="font-size:0.8rem;">[REQUEST_ID]</span> headers, retrieves only matching policy chapters from a 6-section handbook, and sorts requests by prefix key (<span class="mono" style="font-size:0.8rem;">4,176 → 1,078</span> avg prompt tokens, <strong>−74.2%</strong>).</li>
+          <li style="margin-bottom:0.4rem;"><strong>Bounded async concurrency (<span class="mono" style="font-size:0.8rem;">asyncio.Semaphore(10)</span>):</strong> Overlaps up to 10 I/O-bound HTTP completions on one event loop, cutting 50-ticket batch wall-clock time <strong>8.29× isolated</strong> (Stage 1→2: <span class="mono" style="font-size:0.8rem;">80.89s → 9.76s</span>) and <strong>10.67× combined</strong> (Stage 0→4: <span class="mono" style="font-size:0.8rem;">112.52s → 10.54s</span>). In Stage 4, per-request <span class="mono" style="font-size:0.8rem;">p50</span> drops to <strong>884 ms</strong> (driven by faster 8B routine calls) while <span class="mono" style="font-size:0.8rem;">p95</span> sits at <strong>4,464 ms</strong> on Qwen-72B complex calls.</li>
+          <li style="margin-bottom:0.4rem;"><strong>Rule-based complexity router + stronger complex-tier model:</strong> Reads only ticket text and CRM fields—never benchmark labels—to send 35 routine tickets to cached <span class="mono" style="font-size:0.8rem;">Llama-3.1-8B</span> (<span class="mono" style="font-size:0.8rem;">$0.0000442/req</span>, 59.3% cached token share) and 15 complex tickets to <span class="mono" style="font-size:0.8rem;">Qwen2.5-72B</span> (<span class="mono" style="font-size:0.8rem;">$0.0005161/req</span>, 15/15 exact, 0% cached).</li>
+          <li style="margin-bottom:0.4rem;"><strong>Offline CI quality &amp; cost gate (<span class="mono" style="font-size:0.8rem;">cost-sprint gate</span>):</strong> Replays committed <span class="mono" style="font-size:0.8rem;">results.json</span> on every PR (no model API calls during CI) to enforce aggregate accuracy (<span class="mono" style="font-size:0.8rem;">≥ 88.0%</span>), schema validity (<span class="mono" style="font-size:0.8rem;">≥ 98.0%</span>), and <span class="mono" style="font-size:0.8rem;">≥ 10×</span> cost cut on Stage 4—passing Stage 4 (<span class="mono" style="font-size:0.8rem;">exit 0</span>) and failing both Stage 3 (<span class="mono" style="font-size:0.8rem;">84.0%</span>) and the 8B-only Stage 4b control (<span class="mono" style="font-size:0.8rem;">80.0%</span> overall, <span class="mono" style="font-size:0.8rem;">60.0%</span> complex, <span class="mono" style="font-size:0.8rem;">exit 1</span>).</li>
         </ul>
-        <p style="font-size:0.87rem;font-weight:700;color:var(--ink);margin-bottom:0.38rem;">Measured live across 300 completions on <span class="mono" style="font-size:0.8rem;">router.huggingface.co</span> (Stage 0 baseline vs. Stage 4 full sprint):</p>
+        <p style="font-size:0.87rem;font-weight:700;color:var(--ink);margin-bottom:0.38rem;">Recorded across 300 live completions on <span class="mono" style="font-size:0.8rem;">router.huggingface.co</span> (Stage 0 baseline vs. Stage 4 routed):</p>
         <ul style="margin:0 0 0 1.25rem;font-size:0.89rem;color:var(--ink);line-height:1.58;">
-          <li style="margin-bottom:0.24rem;">Live HF cost/req: <strong>$0.002248 → $0.000186 (12.10× cut; saves $2,062.50 / 1M req)</strong> · Enterprise 3-tier normalized: <strong>9.44×</strong> (<strong>7.57×</strong> constant flagship)</li>
-          <li style="margin-bottom:0.24rem;">Batch wall clock (50 tasks): <strong>112.52s → 10.54s (10.67× speedup, 0.44 → 4.74 req/s)</strong> · Upstream KV cache hits: <strong>0.0% → 38.2%</strong></li>
-          <li style="margin-bottom:0.24rem;">Exact 6-field accuracy: <strong>88.0% → 92.0% (+4.0 pp; 15/15 complex)</strong> · Stage 4b unchecked 8B: <strong>80.0% (60.0% complex) → REJECTED exit 1</strong></li>
+          <li style="margin-bottom:0.24rem;">Cost per request: <strong>$0.002248 → $0.000186 (12.10× observed HF; 16.63× uniform $0.72 card; 9.44× enterprise 3-tier; 7.57× constant-flagship)</strong></li>
+          <li style="margin-bottom:0.24rem;">Batch wall clock (50 tickets): <strong>112.52s → 10.54s (10.67× faster, 0.44 → 4.74 req/s)</strong> · Cached prompt-token share: <strong>0.0% → 38.2%</strong></li>
+          <li style="margin-bottom:0.24rem;">Exact 6-field accuracy: <strong>Held at 92.0% vs. 88.0% baseline (46/50 vs. 44/50, n=50, not statistically significant, p≈0.75)</strong> · Stage 4b 8B-only: <strong>80.0% (9/15 complex) → FAIL exit 1</strong></li>
         </ul>
       </div>
 
       <div class="hero-actions">
-        <a class="btn btn-ochre" href="#architecture">Watch Animated 5-Stage Waterfall</a>
-        <a class="btn btn-slate" href="#workbench">Inspect 50-Task Routing Workbench</a>
-        <a class="btn btn-secondary" href="#benchmark">View 300-Call Live Eval</a>
+        <a class="btn btn-ochre" href="#architecture">Step Through All 6 Stages</a>
+        <a class="btn btn-slate" href="#workbench">Inspect 50-Ticket Diff Workbench</a>
+        <a class="btn btn-secondary" href="#benchmark">View 300-Call Benchmark Table</a>
       </div>
 
       <div class="kpi-strip">
         <div class="card kpi-card" style="border-top-color:#B45309;">
           <div class="kpi-val" id="kpi-cost-cut">12.10×</div>
-          <div class="kpi-label">Live HF Cost Reduction</div>
-          <div class="kpi-sub" id="kpi-cost-sub">$0.002248 → $0.000186 / req · 9.44× ent. eq.</div>
+          <div class="kpi-label">Observed HF Cost Cut</div>
+          <div class="kpi-sub" id="kpi-cost-sub">$0.002248 → $0.000186/req · 9.44× ent. 3-tier</div>
         </div>
         <div class="card kpi-card" style="border-top-color:#0F766E;">
           <div class="kpi-val" id="kpi-speedup">10.67×</div>
-          <div class="kpi-label">50-Task Wall-Clock Speedup</div>
-          <div class="kpi-sub" id="kpi-speedup-sub">112.52s → 10.54s · 4.74 req/s · p50 884ms</div>
+          <div class="kpi-label">50-Ticket Batch Speedup</div>
+          <div class="kpi-sub" id="kpi-speedup-sub">112.52s → 10.54s · 4.74 req/s · S4 p50 884ms</div>
         </div>
         <div class="card kpi-card" style="border-top-color:#059669;">
           <div class="kpi-val" id="kpi-acc">88.0% → 92.0%</div>
-          <div class="kpi-label">Exact Accuracy (+4.0 pp)</div>
-          <div class="kpi-sub" id="kpi-acc-sub">Complex 100.0% (15/15) · Schema 100.0%</div>
+          <div class="kpi-label">Accuracy Held (n=50)</div>
+          <div class="kpi-sub" id="kpi-acc-sub">46/50 exact · Complex 100% (15/15) · Schema 100%</div>
         </div>
         <div class="card kpi-card" style="border-top-color:#6D28D9;">
           <div class="kpi-val" id="kpi-cache">38.2%</div>
-          <div class="kpi-label">Live KV Prefix Cache Hits</div>
-          <div class="kpi-sub" id="kpi-cache-sub">0.0% → 38.2% total · 59.3% on 8B / 0% Qwen</div>
+          <div class="kpi-label">Cached Prompt-Token Share</div>
+          <div class="kpi-sub" id="kpi-cache-sub">59.3% on 8B routine · 0.0% on Qwen-72B</div>
         </div>
       </div>
 
       <div class="pipeline-bar">
         <div class="pipe-step"><span class="pipe-num">S0</span>Baseline 70B ($0.00225)</div>
         <span class="pipe-arrow">→</span>
-        <div class="pipe-step"><span class="pipe-num">S1</span>Prefix Cache &amp; Compact (−74% tok)</div>
+        <div class="pipe-step"><span class="pipe-num">S1</span>Compact + Prefix (−74% tok)</div>
         <span class="pipe-arrow">→</span>
-        <div class="pipe-step"><span class="pipe-num">S2</span>Async Micro-Batch c=10 (9.76s)</div>
+        <div class="pipe-step"><span class="pipe-num">S2</span>Async c=10 (9.76s)</div>
         <span class="pipe-arrow">→</span>
-        <div class="pipe-step"><span class="pipe-num">S3</span>Complexity Router (84% FAIL)</div>
+        <div class="pipe-step"><span class="pipe-num pipe-fail">S3</span>Routed 8B+70B (84% FAIL)</div>
         <span class="pipe-arrow">→</span>
-        <div class="pipe-step"><span class="pipe-num">S4</span>Full Sprint 8B + Qwen-72B ($0.000186 PASS)</div>
+        <div class="pipe-step"><span class="pipe-num pipe-pass">S4</span>Routed 8B+Qwen ($0.000186 PASS)</div>
+        <span class="pipe-arrow">·</span>
+        <div class="pipe-step"><span class="pipe-num pipe-fail">S4b</span>8B Only Control (80% FAIL)</div>
       </div>
 
       <div class="story-grid">
         <div class="card" style="border-top:5px solid var(--fail);">
-          <span class="tag tag-fail" style="margin-bottom:0.45rem;">Without Structured Sprint &amp; CI Gate</span>
-          <h3 style="font-size:1.04rem;font-weight:800;margin-bottom:0.4rem;">Either bleed $2,248/1M on uncached 70B loops—or ship a broken 8B shortcut</h3>
+          <span class="tag tag-fail" style="margin-bottom:0.45rem;">Without Staged Optimization &amp; CI Gate</span>
+          <h3 style="font-size:1.04rem;font-weight:800;margin-bottom:0.4rem;">Pay $2,248 per 1M requests on uncached 70B loops—or ship an 8B model that breaks complex tickets</h3>
           <p class="serif" style="font-size:0.98rem;color:var(--ink-muted);line-height:1.58;">
-            Naive sequential pipelines inject a <span class="mono" style="font-size:0.78rem;">4,176</span>-token handbook behind a cache-busting <span class="mono" style="font-size:0.78rem;">[REQUEST_ID]</span> header (<span class="mono" style="font-size:0.78rem;">0.0%</span> cache hits, <span class="mono" style="font-size:0.78rem;">112.5s</span> per 50 tickets). Conversely, blindly routing all traffic to <span class="mono" style="font-size:0.78rem;">Llama-3.1-8B</span> (Stage 4b) slashes spend 46.46×—while wrongly denying HIPAA BAA credits (<span class="mono" style="font-size:0.78rem;">T-036</span>, <span class="mono" style="font-size:0.78rem;">T-038</span>), approving a <span class="mono" style="font-size:0.78rem;">$5,400</span> dual-control breach (<span class="mono" style="font-size:0.78rem;">T-041</span>), and emitting broken JSON (<span class="mono" style="font-size:0.78rem;">T-042</span>).
+            Sending a full <span class="mono" style="font-size:0.78rem;">4,176</span>-token handbook behind a per-request <span class="mono" style="font-size:0.78rem;">[REQUEST_ID]</span> header yields <span class="mono" style="font-size:0.78rem;">0.0%</span> cached tokens and takes <span class="mono" style="font-size:0.78rem;">112.52s</span> per 50 tickets. Conversely, routing all 50 tickets to <span class="mono" style="font-size:0.78rem;">Llama-3.1-8B</span> (Stage 4b) cuts spend 46.46×—but gets 6 of 15 complex tickets wrong, denying valid HIPAA BAA credits (<span class="mono" style="font-size:0.78rem;">T-036</span>, <span class="mono" style="font-size:0.78rem;">T-038</span>), approving a <span class="mono" style="font-size:0.78rem;">$900</span> credit that pushes 90-day credits to <span class="mono" style="font-size:0.78rem;">$5,400</span> past the <span class="mono" style="font-size:0.78rem;">$5,000</span> cap (<span class="mono" style="font-size:0.78rem;">T-041</span>), and emitting invalid JSON (<span class="mono" style="font-size:0.78rem;">T-042</span>).
           </p>
         </div>
         <div class="card" style="border-top:5px solid var(--pass);">
-          <span class="tag tag-pass" style="margin-bottom:0.45rem;">With 4-Stage Sprint &amp; Blocking CI Gate</span>
-          <h3 style="font-size:1.04rem;font-weight:800;margin-bottom:0.4rem;">Compacted prefixes, concurrent dispatch, tiered routing, and hard eval floors</h3>
+          <span class="tag tag-pass" style="margin-bottom:0.45rem;">With Staged Optimization &amp; CI Gate</span>
+          <h3 style="font-size:1.04rem;font-weight:800;margin-bottom:0.4rem;">Compacted prefixes, concurrent dispatch, tiered routing, and a regression floor</h3>
           <p class="serif" style="font-size:0.98rem;color:var(--ink-muted);line-height:1.58;">
-            Domain retrieval strips irrelevant chapters (<span class="mono" style="font-size:0.78rem;">−74.2%</span> tokens), prefix-sorted <span class="mono" style="font-size:0.78rem;">c=10</span> batching delivers <span class="mono" style="font-size:0.78rem;">10.67×</span> faster batch completion, and zero-leakage routing sends 35 routine tickets to cached <span class="mono" style="font-size:0.78rem;">8B</span> (<span class="mono" style="font-size:0.78rem;">$0.0000442/req</span>) while <span class="mono" style="font-size:0.78rem;">Qwen2.5-72B</span> nails <span class="mono" style="font-size:0.78rem;">15/15</span> complex overrides—backed by <span class="mono" style="font-size:0.78rem;">cost-sprint gate</span> blocking regressions (<span class="mono" style="font-size:0.78rem;">exit 1</span>).
+            Domain retrieval removes irrelevant handbook chapters (<span class="mono" style="font-size:0.78rem;">−74.2%</span> prompt tokens), prefix-sorted <span class="mono" style="font-size:0.78rem;">c=10</span> concurrency finishes the 50-ticket batch <span class="mono" style="font-size:0.78rem;">10.67×</span> faster, and complexity routing sends 35 routine tickets to cached <span class="mono" style="font-size:0.78rem;">8B</span> (<span class="mono" style="font-size:0.78rem;">$0.0000442/req</span>) while <span class="mono" style="font-size:0.78rem;">Qwen2.5-72B</span> gets <span class="mono" style="font-size:0.78rem;">15/15</span> complex overrides right—verified offline by <span class="mono" style="font-size:0.78rem;">cost-sprint gate</span>.
           </p>
         </div>
       </div>
     </section>
 
-    <!-- §01 PROBLEM -->
+    <!-- §01 BOTTLENECKS -->
     <section class="section" id="problem">
-      <div class="section-kicker">§01 · Why Enterprise LLM Pipelines Blow Budgets or Break Quality</div>
-      <h2>Three unit-economics bottlenecks solved by composable optimization + eval gates</h2>
+      <div class="section-kicker">§01 · Why Enterprise LLM Pipelines Overspend or Regress</div>
+      <h2>Three unit-economics bottlenecks isolated in this benchmark</h2>
       <p class="section-intro">
-        Cutting inference spend by an order of magnitude is easy if you ignore accuracy. Doing it without regressing compliance or billing decisions requires isolating where tokens, wall-clock seconds, and error dollars actually go.
+        Cutting inference spend by 10× is straightforward if you ignore accuracy. Doing it without regressing billing or compliance decisions requires measuring where tokens, wall-clock seconds, and error dollars actually go.
       </p>
       <div class="grid-3">
         <div class="problem-card" style="border-top-color:#B45309;">
           <div>
-            <span class="tag tag-ochre">Gap 01 · Prompt Bloat &amp; Cache Busting</span>
-            <h3>Dynamic Headers Destroy KV Reuse</h3>
-            <p>Prepending <span class="mono" style="font-size:0.76rem;">[REQUEST_ID=...]</span> to a 4.0k-token corporate handbook forces 0.0% KV prefix caching and distracts even 70B models across unrelated chapters (fixing <span class="mono" style="font-size:0.76rem;">T-014</span>, <span class="mono" style="font-size:0.76rem;">T-016</span>, <span class="mono" style="font-size:0.76rem;">T-026</span> once compacted).</p>
+            <span class="tag tag-ochre">01 · Prompt Bloat &amp; Cache Busting</span>
+            <h3>A per-request header disables prefix caching</h3>
+            <p>Provider KV caches reuse attention state only across the longest identical token prefix starting at byte 0. Prepending <span class="mono" style="font-size:0.76rem;">[REQUEST_ID=...]</span> to a 6-chapter handbook forces 0.0% cache reuse across all 4,176 tokens—and unrelated chapters distracted 70B on <span class="mono" style="font-size:0.76rem;">T-014</span>, <span class="mono" style="font-size:0.76rem;">T-016</span>, and <span class="mono" style="font-size:0.76rem;">T-026</span>.</p>
           </div>
-          <div class="problem-stat">Stage 0 → 1: 4,176 → 1,078 tok (−74.2%) · 3.43× live cut</div>
+          <div class="problem-stat">Stage 0 → 1: 4,176 → 1,078 tok (−74.2%) · 3.43× HF cut</div>
         </div>
         <div class="problem-card" style="border-top-color:#0F766E;">
           <div>
-            <span class="tag tag-teal">Gap 02 · Sequential Network Idle</span>
-            <h3>Blocking <span class="mono" style="font-size:0.86rem;">c=1</span> Loops Starve Throughput</h3>
-            <p>Processing 50 enterprise tickets serially takes 112.52s (<span class="mono" style="font-size:0.76rem;">0.44 req/s</span>). Dispatching prefix-sorted tasks under <span class="mono" style="font-size:0.76rem;">asyncio.Semaphore(10)</span> saturates throughput while keeping tail latency visible (<span class="mono" style="font-size:0.76rem;">p95 = 4,464 ms</span>).</p>
+            <span class="tag tag-teal">02 · Sequential Network Idle</span>
+            <h3>Sequential calls waste wall-clock</h3>
+            <p>Running 50 tickets serially (<span class="mono" style="font-size:0.76rem;">c=1</span>) spends 112.52s waiting on remote HTTP completions (<span class="mono" style="font-size:0.76rem;">0.44 req/s</span>). Bounding 10 concurrent calls under <span class="mono" style="font-size:0.76rem;">asyncio.Semaphore(10)</span> overlaps I/O wait to finish the batch in 9.76s (Stage 2) and 10.54s (Stage 4).</p>
           </div>
-          <div class="problem-stat">Batch throughput: 0.44 → 4.74 req/s (10.67× wall-clock)</div>
+          <div class="problem-stat">Batch throughput: 0.44 → 4.74 req/s (10.67× faster)</div>
         </div>
         <div class="problem-card" style="border-top-color:#DC2626;">
           <div>
-            <span class="tag tag-fail">Gap 03 · Blind 8B Over-Optimization</span>
-            <h3>Silent Errors Dwarfed Inference Savings</h3>
-            <p>Unchecked 8B (Stage 4b) crashed complex accuracy to <strong>60.0% (9/15)</strong>. Even on routine tickets, a single silent 8B credit overpayment (<span class="mono" style="font-size:0.76rem;">T-022</span>: $187.50) wipes out live inference savings on ~91,000 requests.</p>
+            <span class="tag tag-fail">03 · Blind 8B Substitution</span>
+            <h3>One wrong credit costs as much as ~91k requests save</h3>
+            <p>Sending all 50 tickets to 8B (Stage 4b) drops complex accuracy to <strong>60.0% (9/15)</strong>. Even on routine tickets, a single silent 8B credit overpayment (<span class="mono" style="font-size:0.76rem;">T-022</span>: $312.50 instead of $125.00, an $187.50 error) wipes out the inference savings of ~91,000 requests.</p>
           </div>
-          <div class="problem-stat" style="background:var(--pass-soft);color:var(--pass);">CI Gate: Stage 4 PASS (exit 0) · Stage 4b REJECTED (exit 1)</div>
+          <div class="problem-stat" style="background:var(--pass-soft);color:var(--pass);">CI Gate: Stage 4 PASS (exit 0) · Stage 4b FAIL (exit 1)</div>
         </div>
       </div>
     </section>
 
-    <!-- §02 ANIMATED 5-STAGE WATERFALL & ARCHITECTURE -->
+    <!-- §02 HOW IT WORKS -->
     <section class="section" id="architecture">
-      <div class="section-kicker">§02 · Animated 5-Stage Optimization Waterfall &amp; Excalidraw Architecture</div>
-      <h2>Watch live traffic split across 8B &amp; Qwen-72B—and see Stage 4b hit the CI Quality Gate</h2>
+      <div class="section-kicker">§02 · How It Works — 6-Stage Recorded Walkthrough &amp; Architecture</div>
+      <h2>Step through every optimization stage—and see how each mechanism changes cost, speed, and accuracy</h2>
       <p class="section-intro">
-        Step through the real measured stages below to watch request pulses split between fast <span class="mono" style="font-size:0.84rem;">Llama-3.1-8B</span> (35 routine) and flagship <span class="mono" style="font-size:0.84rem;">Qwen2.5-72B</span> (15 complex) while cost &amp; wall-clock gauges shrink 12.10× / 10.67×—or switch to the zoomable Excalidraw architecture blueprint.
+        Select any stage below to inspect the exact routing split, measured gauges, mechanical breakdown, token/cost arithmetic, and condensed Python code from <span class="mono" style="font-size:0.84rem;">src/cost_sprint/</span>. Clicking a stage pauses auto-cycling so you can read the walkthrough at your own pace.
       </p>
 
       <div class="arch-toolbar">
         <div class="tab-group">
-          <button class="tab-btn active" id="tab-flow" type="button" onclick="switchArchTab('flow')">Tab 1 · Animated 5-Stage Waterfall</button>
-          <button class="tab-btn" id="tab-excal" type="button" onclick="switchArchTab('excal')">Tab 2 · Zoomable Excalidraw Architecture</button>
+          <button class="tab-btn active" id="tab-flow" type="button" onclick="switchArchTab('flow')">Stage walkthrough</button>
+          <button class="tab-btn" id="tab-excal" type="button" onclick="switchArchTab('excal')">Architecture diagram</button>
         </div>
         <div id="flow-controls" style="display:flex;gap:0.4rem;flex-wrap:wrap;align-items:center;">
-          <button class="btn btn-ochre" id="btn-play-pause" type="button" onclick="toggleFlowPlay()">Pause Animation</button>
+          <button class="btn btn-ochre" id="btn-play-pause" type="button" onclick="toggleFlowPlay()">Auto-Cycle Stages</button>
           <button class="btn btn-secondary" type="button" onclick="stepFlow(1)">Next Stage →</button>
         </div>
         <div id="excal-controls" style="display:none;gap:0.4rem;flex-wrap:wrap;align-items:center;">
@@ -498,18 +562,19 @@
         </div>
       </div>
 
-      <!-- TAB 1: ANIMATED SVG WATERFALL -->
+      <!-- TAB 1: ANIMATED 6-STAGE WATERFALL + UNDER-THE-HOOD WALKTHROUGH -->
       <div id="panel-flow">
         <div class="stepper-bar" id="stage-stepper">
-          <button class="tab-btn" data-step="0" type="button" onclick="selectFlowStage(0)">Stage 0 Baseline · $0.00225</button>
-          <button class="tab-btn" data-step="1" type="button" onclick="selectFlowStage(1)">Stage 1 Compact + Cache</button>
-          <button class="tab-btn" data-step="2" type="button" onclick="selectFlowStage(2)">Stage 2 Async c=10</button>
-          <button class="tab-btn active" data-step="3" type="button" onclick="selectFlowStage(3)">Stage 4 Full Sprint · $0.000186 PASS</button>
-          <button class="tab-btn stage-fail" data-step="4" type="button" onclick="selectFlowStage(4)">Stage 4b Unchecked 8B · 80% REJECTED exit 1</button>
+          <button class="tab-btn" data-step="0" type="button" onclick="selectFlowStage(0)">0 · Baseline ($0.00225)</button>
+          <button class="tab-btn" data-step="1" type="button" onclick="selectFlowStage(1)">1 · Compact + Cache</button>
+          <button class="tab-btn" data-step="2" type="button" onclick="selectFlowStage(2)">2 · Async c=10</button>
+          <button class="tab-btn stage-fail" data-step="3" type="button" onclick="selectFlowStage(3)">3 · Routed 8B+70B (FAIL)</button>
+          <button class="tab-btn active" data-step="4" type="button" onclick="selectFlowStage(4)">4 · Routed 8B+Qwen (PASS)</button>
+          <button class="tab-btn stage-fail" data-step="5" type="button" onclick="selectFlowStage(5)">4b · 8B Only Control (FAIL)</button>
         </div>
 
         <div class="arch-viewport" style="padding:0.9rem;">
-          <svg id="sprint-svg" viewBox="0 0 1180 490" width="100%" style="display:block;max-width:1180px;margin:0 auto;font-family:'Schibsted Grotesk',sans-serif;" role="img" aria-label="Interactive Animated 5-Stage LLM Optimization Waterfall">
+          <svg id="sprint-svg" viewBox="0 0 1180 490" width="100%" style="display:block;max-width:1180px;margin:0 auto;font-family:'Schibsted Grotesk',sans-serif;" role="img" aria-label="Interactive 6-Stage LLM Optimization Flow Diagram">
             <defs>
               <pattern id="svg-dots" width="20" height="20" patternUnits="userSpaceOnUse">
                 <circle cx="2" cy="2" r="1.1" fill="rgba(15,23,42,0.11)" />
@@ -523,9 +588,6 @@
               <marker id="arr-ochre" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                 <path d="M 0 1 L 10 5 L 0 9 z" fill="#B45309" />
               </marker>
-              <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626" />
-              </marker>
             </defs>
 
             <!-- Warm paper dot grid canvas -->
@@ -533,8 +595,8 @@
             <rect x="0" y="0" width="1180" height="490" fill="url(#svg-dots)" />
 
             <!-- Header inside SVG -->
-            <text x="24" y="30" font-family="'Martian Mono',monospace" font-size="11" font-weight="700" fill="#B45309">LIVE 300-CALL TELEMETRY FLOW · STAGE SNAPSHOT</text>
-            <text id="svg-stage-title" x="24" y="52" font-size="18" font-weight="800" fill="#0F172A">Stage 4 — Full Combined Sprint (8B Routine + Qwen-72B Complex · c=10)</text>
+            <text x="24" y="30" font-family="'Martian Mono',monospace" font-size="11" font-weight="700" fill="#B45309">RECORDED 300-CALL RUN · STAGE BY STAGE</text>
+            <text id="svg-stage-title" x="24" y="52" font-size="18" font-weight="800" fill="#0F172A">Stage 4 — Routed (8B Routine + Qwen2.5-72B Complex · c=10)</text>
             <rect id="svg-top-badge-bg" x="935" y="18" width="220" height="34" fill="#D1FAE5" stroke="#0F172A" stroke-width="2" />
             <text id="svg-top-badge-txt" x="1045" y="40" text-anchor="middle" font-family="'Martian Mono',monospace" font-size="12" font-weight="700" fill="#059669">CI GATE: PASS (exit 0)</text>
 
@@ -542,12 +604,12 @@
             <rect x="28" y="114" width="160" height="148" fill="#0F172A" />
             <rect x="24" y="110" width="160" height="148" fill="#FFFFFF" stroke="#0F172A" stroke-width="2" />
             <rect x="24" y="110" width="160" height="24" fill="#F1EDE4" stroke="#0F172A" stroke-width="2" />
-            <text x="104" y="126" text-anchor="middle" font-family="'Martian Mono',monospace" font-size="10" font-weight="700" fill="#0F172A">01 · EVAL SUITE</text>
+            <text x="104" y="126" text-anchor="middle" font-family="'Martian Mono',monospace" font-size="10" font-weight="700" fill="#0F172A">01 · BENCHMARK</text>
             <text x="104" y="156" text-anchor="middle" font-size="14" font-weight="800" fill="#0F172A">50 Tickets</text>
             <text x="104" y="177" text-anchor="middle" font-family="'Martian Mono',monospace" font-size="10" fill="#0F766E" font-weight="700">35 Routine (70%)</text>
             <text x="104" y="195" text-anchor="middle" font-family="'Martian Mono',monospace" font-size="10" fill="#B45309" font-weight="700">15 Complex (30%)</text>
             <text x="104" y="218" text-anchor="middle" font-family="'Martian Mono',monospace" font-size="9.5" fill="#475569">6 exact fields</text>
-            <text x="104" y="234" text-anchor="middle" font-family="'Martian Mono',monospace" font-size="9.5" fill="#475569">4.0k-tok handbook</text>
+            <text x="104" y="234" text-anchor="middle" font-family="'Martian Mono',monospace" font-size="9.5" fill="#475569">6 policy chapters</text>
 
             <!-- ARROW 1->2 -->
             <path id="path-1-2" d="M 184 184 L 228 184" fill="none" stroke="#0F172A" stroke-width="2.5" marker-end="url(#arr-ink)" class="flow-active" />
@@ -560,8 +622,8 @@
             <text id="svg-prompt-mode" x="329" y="155" text-anchor="middle" font-size="13" font-weight="800" fill="#0F172A">Compact + Sorted</text>
             <text id="svg-prompt-tok" x="329" y="177" text-anchor="middle" font-family="'Martian Mono',monospace" font-size="11" font-weight="700" fill="#B45309">1,099 avg tok (−73.7%)</text>
             <text id="svg-conc" x="329" y="200" text-anchor="middle" font-family="'Martian Mono',monospace" font-size="10.5" font-weight="700" fill="#0F766E">asyncio.Semaphore(10)</text>
-            <text id="svg-cache-note" x="329" y="222" text-anchor="middle" font-family="'Martian Mono',monospace" font-size="9.5" fill="#475569">Static system prefix</text>
-            <text id="svg-cache-pct" x="329" y="240" text-anchor="middle" font-family="'Martian Mono',monospace" font-size="10" font-weight="700" fill="#0F766E">KV Cache: 38.2%</text>
+            <text id="svg-cache-note" x="329" y="222" text-anchor="middle" font-family="'Martian Mono',monospace" font-size="9.5" fill="#475569">Static domain prefix</text>
+            <text id="svg-cache-pct" x="329" y="240" text-anchor="middle" font-family="'Martian Mono',monospace" font-size="10" font-weight="700" fill="#0F766E">Cached tok: 38.2%</text>
 
             <!-- ARROW 2->3 -->
             <path id="path-2-3" d="M 426 184 L 468 184" fill="none" stroke="#0F172A" stroke-width="2.5" marker-end="url(#arr-ink)" class="flow-active" />
@@ -574,10 +636,10 @@
             <text id="svg-router-mode" x="555" y="156" text-anchor="middle" font-size="13" font-weight="800" fill="#0F172A">Complexity Split</text>
             <text id="svg-router-r" x="555" y="180" text-anchor="middle" font-family="'Martian Mono',monospace" font-size="10.5" font-weight="700" fill="#0F766E">35 → Llama-3.1-8B</text>
             <text id="svg-router-c" x="555" y="199" text-anchor="middle" font-family="'Martian Mono',monospace" font-size="10.5" font-weight="700" fill="#B45309">15 → Qwen2.5-72B</text>
-            <text id="svg-router-sub" x="555" y="222" text-anchor="middle" font-family="'Martian Mono',monospace" font-size="9" fill="#475569">Zero label leakage</text>
-            <text id="svg-router-sub2" x="555" y="238" text-anchor="middle" font-family="'Martian Mono',monospace" font-size="9" fill="#475569">CRM + regex cues</text>
+            <text id="svg-router-sub" x="555" y="222" text-anchor="middle" font-family="'Martian Mono',monospace" font-size="9" fill="#475569">Ticket text + CRM</text>
+            <text id="svg-router-sub2" x="555" y="238" text-anchor="middle" font-family="'Martian Mono',monospace" font-size="9" fill="#475569">1× guard enabled</text>
 
-            <!-- SPLIT ARROWS 3 -> FAST 8B (TOP) & FLAGSHIP (BOTTOM) -->
+            <!-- SPLIT ARROWS 3 -> FAST 8B (TOP) & COMPLEX TIER (BOTTOM) -->
             <path id="path-fast" d="M 638 156 L 672 156 L 672 126 L 714 126" fill="none" stroke="#0F766E" stroke-width="3" marker-end="url(#arr-teal)" class="flow-active" />
             <path id="path-flagship" d="M 638 212 L 672 212 L 672 246 L 714 246" fill="none" stroke="#B45309" stroke-width="3" marker-end="url(#arr-ochre)" class="flow-active" />
 
@@ -595,15 +657,15 @@
             <!-- NODE 4A: FAST 8B TIER -->
             <rect x="722" y="80" width="212" height="92" fill="#0F172A" />
             <rect id="box-fast" x="718" y="76" width="212" height="92" fill="#CCFBF1" stroke="#0F172A" stroke-width="2" />
-            <text x="730" y="96" font-family="'Martian Mono',monospace" font-size="9.5" font-weight="700" fill="#0F766E">FAST TIER · $0.05/1M IN</text>
+            <text x="730" y="96" font-family="'Martian Mono',monospace" font-size="9.5" font-weight="700" fill="#0F766E">ROUTINE TIER · $0.05/1M IN</text>
             <text x="730" y="116" font-size="13.5" font-weight="800" fill="#0F172A">Llama-3.1-8B-Instruct</text>
             <text id="svg-fast-count" x="730" y="136" font-family="'Martian Mono',monospace" font-size="10.5" font-weight="700" fill="#0F172A">35 calls · $0.000044/req</text>
-            <text id="svg-fast-detail" x="730" y="155" font-family="'Martian Mono',monospace" font-size="9.5" fill="#0F766E">59.3% cached · 88.6% acc</text>
+            <text id="svg-fast-detail" x="730" y="155" font-family="'Martian Mono',monospace" font-size="9.5" fill="#0F766E">59.3% cached · 88.6% (31/35)</text>
 
-            <!-- NODE 4B: FLAGSHIP TIER -->
+            <!-- NODE 4B: COMPLEX TIER -->
             <rect x="722" y="198" width="212" height="94" fill="#0F172A" />
             <rect id="box-flagship" x="718" y="194" width="212" height="94" fill="#FEF3C7" stroke="#0F172A" stroke-width="2" />
-            <text id="svg-flag-kicker" x="730" y="214" font-family="'Martian Mono',monospace" font-size="9.5" font-weight="700" fill="#B45309">FLAGSHIP · $0.36/1M IN</text>
+            <text id="svg-flag-kicker" x="730" y="214" font-family="'Martian Mono',monospace" font-size="9.5" font-weight="700" fill="#B45309">COMPLEX TIER · $0.36/1M IN</text>
             <text id="svg-flag-model" x="730" y="234" font-size="13.5" font-weight="800" fill="#0F172A">Qwen2.5-72B-Instruct</text>
             <text id="svg-flag-count" x="730" y="254" font-family="'Martian Mono',monospace" font-size="10.5" font-weight="700" fill="#0F172A">15 calls · $0.000516/req</text>
             <text id="svg-flag-detail" x="730" y="273" font-family="'Martian Mono',monospace" font-size="9.5" fill="#B45309">0.0% cached · 100.0% (15/15)</text>
@@ -616,47 +678,46 @@
             <rect x="988" y="106" width="172" height="162" fill="#0F172A" />
             <rect id="box-gate" x="984" y="102" width="172" height="162" fill="#D1FAE5" stroke="#0F172A" stroke-width="2.5" />
             <rect id="hdr-gate" x="984" y="102" width="172" height="26" fill="#059669" stroke="#0F172A" stroke-width="2" />
-            <text x="1070" y="119" text-anchor="middle" font-family="'Martian Mono',monospace" font-size="10" font-weight="700" fill="#FFFFFF">05 · CI QUALITY GATE</text>
+            <text x="1070" y="119" text-anchor="middle" font-family="'Martian Mono',monospace" font-size="10" font-weight="700" fill="#FFFFFF">05 · OFFLINE CI GATE</text>
             <text id="svg-gate-status" x="1070" y="154" text-anchor="middle" font-family="'Martian Mono',monospace" font-size="16" font-weight="800" fill="#059669">PASS</text>
-            <text id="svg-gate-exit" x="1070" y="175" text-anchor="middle" font-family="'Martian Mono',monospace" font-size="11" font-weight="700" fill="#0F172A">exit 0 · SHIP</text>
+            <text id="svg-gate-exit" x="1070" y="175" text-anchor="middle" font-family="'Martian Mono',monospace" font-size="11" font-weight="700" fill="#0F172A">PASS (exit 0)</text>
             <line x1="1000" y1="188" x2="1140" y2="188" stroke="#0F172A" stroke-width="1.5" stroke-dasharray="3 3" />
-            <text id="svg-gate-acc" x="1070" y="209" text-anchor="middle" font-family="'Martian Mono',monospace" font-size="10.5" font-weight="700" fill="#0F172A">Acc: 92.0% (+4.0 pp)</text>
+            <text id="svg-gate-acc" x="1070" y="209" text-anchor="middle" font-family="'Martian Mono',monospace" font-size="10.5" font-weight="700" fill="#0F172A">Acc: 92.0% (46/50)</text>
             <text id="svg-gate-comp" x="1070" y="228" text-anchor="middle" font-family="'Martian Mono',monospace" font-size="9.5" fill="#475569">Complex: 100.0% (15/15)</text>
             <text id="svg-gate-schema" x="1070" y="246" text-anchor="middle" font-family="'Martian Mono',monospace" font-size="9.5" fill="#475569">Schema: 100.0% ≥ 98%</text>
 
-            <!-- RED CI BLOCK STAMP (VISIBLE ONLY IN STAGE 4B) -->
+            <!-- RED CI BLOCK STAMP (VISIBLE ON FAIL STAGES) -->
             <g id="svg-block-stamp" opacity="0" class="gate-alert-blink">
               <rect x="976" y="70" width="188" height="24" fill="#DC2626" stroke="#0F172A" stroke-width="2" />
-              <text x="1070" y="86" text-anchor="middle" font-family="'Martian Mono',monospace" font-size="10" font-weight="700" fill="#FFFFFF">BLOCKED · REGRESSION −8.0 pp</text>
+              <text id="svg-block-stamp-txt" x="1070" y="86" text-anchor="middle" font-family="'Martian Mono',monospace" font-size="10" font-weight="700" fill="#FFFFFF">FAIL · REGRESSION −8.0 pp</text>
             </g>
 
-            <!-- LIVE TELEMETRY GAUGES STRIP AT BOTTOM OF SVG -->
+            <!-- MEASURED GAUGES STRIP AT BOTTOM OF SVG -->
             <rect x="28" y="324" width="1128" height="146" fill="#0F172A" />
             <rect x="24" y="320" width="1128" height="146" fill="#FFFFFF" stroke="#0F172A" stroke-width="2" />
-            <text x="42" y="344" font-family="'Martian Mono',monospace" font-size="10.5" font-weight="700" fill="#B45309">LIVE MEASURED GAUGES (SHRINKING FROM STAGE 0 BASELINE)</text>
+            <text x="42" y="344" font-family="'Martian Mono',monospace" font-size="10.5" font-weight="700" fill="#B45309">MEASURED PER STAGE (COMPARED TO STAGE 0 BASELINE)</text>
 
             <!-- Gauge 1: Cost / Request -->
-            <text x="42" y="372" font-size="12" font-weight="800" fill="#0F172A">Live HF Cost / Request</text>
-            <text id="gauge-cost-val" x="372" y="372" text-anchor="end" font-family="'Martian Mono',monospace" font-size="12" font-weight="700" fill="#059669">$0.000186 (12.10× cut)</text>
+            <text x="42" y="372" font-size="12" font-weight="800" fill="#0F172A">Observed HF Cost / Request</text>
+            <text id="gauge-cost-val" x="372" y="372" text-anchor="end" font-family="'Martian Mono',monospace" font-size="12" font-weight="700" fill="#059669">$0.000186 (12.10×)</text>
             <rect x="42" y="382" width="330" height="22" fill="#F1EDE4" stroke="#0F172A" stroke-width="2" />
             <rect id="gauge-cost-bar" x="44" y="384" width="28" height="18" fill="#059669" style="transition:width 0.45s ease, fill 0.3s ease;" />
-            <text id="gauge-cost-sub" x="42" y="422" font-family="'Martian Mono',monospace" font-size="9.5" fill="#475569">Baseline: $0.002248 · Saves $2,062.50 / 1M req</text>
+            <text id="gauge-cost-sub" x="42" y="422" font-family="'Martian Mono',monospace" font-size="9.5" fill="#475569">Baseline: $0.002248 · Saves $2,062.44 / 1M req</text>
             <text id="gauge-ent-sub" x="42" y="440" font-family="'Martian Mono',monospace" font-size="9.5" fill="#475569">Ent. 3-tier: $0.00151/req (9.44×) · Const flagship: 7.57×</text>
 
             <!-- Gauge 2: Wall-Clock Speed -->
-            <text x="412" y="372" font-size="12" font-weight="800" fill="#0F172A">50-Task Batch Wall Clock</text>
-            <text id="gauge-wall-val" x="742" y="372" text-anchor="end" font-family="'Martian Mono',monospace" font-size="12" font-weight="700" fill="#0F766E">10.54s (10.67× faster)</text>
+            <text x="412" y="372" font-size="12" font-weight="800" fill="#0F172A">50-Ticket Batch Wall Clock</text>
+            <text id="gauge-wall-val" x="742" y="372" text-anchor="end" font-family="'Martian Mono',monospace" font-size="12" font-weight="700" fill="#0F766E">10.54s (10.67×)</text>
             <rect x="412" y="382" width="330" height="22" fill="#F1EDE4" stroke="#0F172A" stroke-width="2" />
             <rect id="gauge-wall-bar" x="414" y="384" width="31" height="18" fill="#0F766E" style="transition:width 0.45s ease, fill 0.3s ease;" />
-            <text id="gauge-wall-sub" x="412" y="422" font-family="'Martian Mono',monospace" font-size="9.5" fill="#475569">Baseline: 112.52s (0.44 req/s) → 4.74 req/s</text>
-            <text id="gauge-lat-sub" x="412" y="440" font-family="'Martian Mono',monospace" font-size="9.5" fill="#475569">Per-request p50: 884ms · p95: 4,464ms</text>
+            <text id="gauge-wall-sub" x="412" y="422" font-family="'Martian Mono',monospace" font-size="9.5" fill="#475569">Baseline: 112.52s → 4.74 req/s</text>
+            <text id="gauge-lat-sub" x="412" y="440" font-family="'Martian Mono',monospace" font-size="9.5" fill="#475569">HTTP p50: 884ms · p95: 4,464ms (excl. queue wait)</text>
 
             <!-- Gauge 3: Exact Accuracy vs 88% Floor -->
-            <text x="782" y="372" font-size="12" font-weight="800" fill="#0F172A">Exact Eval Accuracy (88% Floor)</text>
-            <text id="gauge-acc-val" x="1132" y="372" text-anchor="end" font-family="'Martian Mono',monospace" font-size="12" font-weight="700" fill="#059669">92.0% (+4.0 pp)</text>
+            <text x="782" y="372" font-size="12" font-weight="800" fill="#0F172A">Exact 6-Field Accuracy (88% Floor)</text>
+            <text id="gauge-acc-val" x="1132" y="372" text-anchor="end" font-family="'Martian Mono',monospace" font-size="12" font-weight="700" fill="#059669">92.0% (46/50)</text>
             <rect x="782" y="382" width="350" height="22" fill="#F1EDE4" stroke="#0F172A" stroke-width="2" />
             <rect id="gauge-acc-bar" x="784" y="384" width="318" height="18" fill="#059669" style="transition:width 0.45s ease, fill 0.3s ease;" />
-            <!-- 88% baseline marker at 782 + 0.88 * 350 = 1090 -->
             <line x1="1090" y1="378" x2="1090" y2="408" stroke="#0F172A" stroke-width="2" stroke-dasharray="3 2" />
             <text x="1090" y="420" text-anchor="middle" font-family="'Martian Mono',monospace" font-size="8.5" font-weight="700" fill="#0F172A">88% FLOOR</text>
             <text id="gauge-acc-sub" x="782" y="440" font-family="'Martian Mono',monospace" font-size="9.5" fill="#475569">Routine: 88.6% (31/35) · Complex: 100.0% (15/15)</text>
@@ -664,34 +725,74 @@
         </div>
 
         <div class="stage-callout callout-pass" id="flow-callout">
-          <div style="font-size:0.86rem;line-height:1.5;max-width:78ch;" id="flow-callout-text">
-            <strong>Stage 4 Full Sprint (PASS · exit 0):</strong> 35 routine tickets run on cached Llama-3.1-8B ($0.0000442/req, 59.3% cached) and 15 complex multi-clause tickets run on Qwen2.5-72B ($0.0005161/req, 15/15 exact, 0% cached) under c=10. Cuts live cost 12.10× and batch wall clock 10.67× while lifting accuracy to 92.0%.
+          <div style="font-size:0.86rem;line-height:1.5;max-width:78ch;" id="flow-callout-text"></div>
+          <span class="tag tag-pass" id="flow-callout-badge">PASS (exit 0)</span>
+        </div>
+
+        <!-- SYNCHRONIZED UNDER-THE-HOOD EXPLANATION PANEL -->
+        <div class="under-hood-card" id="under-hood-panel">
+          <div class="hood-header">
+            <div>
+              <span class="tag tag-ochre" id="hood-kicker">How This Stage Works Under the Hood</span>
+              <h3 id="hood-title" style="font-size:1.12rem;font-weight:800;margin-top:0.35rem;"></h3>
+            </div>
+            <span class="mono" id="hood-source" style="font-size:0.7rem;color:var(--ink-muted);"></span>
           </div>
-          <span class="tag tag-pass" id="flow-callout-badge">EXIT 0 · SHIP</span>
+          <div class="hood-grid">
+            <div>
+              <ol class="hood-steps" id="hood-steps"></ol>
+              <div class="visual-diagram" id="hood-visual"></div>
+              <div class="worked-example" id="hood-example" style="display:none;"></div>
+            </div>
+            <div>
+              <div class="math-box" id="hood-math"></div>
+              <div style="margin-bottom:0.35rem;display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
+                <span class="mono" style="font-size:0.66rem;font-weight:700;text-transform:uppercase;color:var(--ink-muted);">Condensed Source Excerpt</span>
+                <span class="mono" id="hood-code-file" style="font-size:0.66rem;color:var(--accent);font-weight:700;"></span>
+              </div>
+              <pre class="code-panel" id="hood-code"></pre>
+            </div>
+          </div>
         </div>
       </div>
 
-      <!-- TAB 2: ZOOMABLE EXCALIDRAW -->
+      <!-- TAB 2: ZOOMABLE ARCHITECTURE DIAGRAM -->
       <div id="panel-excal" style="display:none;">
         <div class="arch-viewport" style="max-height:580px;">
-          <img id="diagram-img" class="arch-img" src="./architecture.svg" alt="Cost and Latency Sprint Excalidraw Architecture Diagram" />
+          <img id="diagram-img" class="arch-img" src="./architecture.svg" alt="Cost and Latency Sprint Architecture Diagram" />
         </div>
       </div>
     </section>
 
-    <!-- §03 INTERACTIVE TASK ROUTING & QUALITY-GATE WORKBENCH -->
+    <!-- §03 INTERACTIVE TICKET WORKBENCH -->
     <section class="section" id="workbench">
-      <div class="section-kicker">§03 · Interactive Task Routing &amp; Quality-Gate Workbench</div>
-      <h2>Compare all 50 real tasks across Stage 0, Stage 4 &amp; Stage 4b—plus monthly ROI &amp; mix sensitivity</h2>
+      <div class="section-kicker">§03 · Ticket Diff Workbench &amp; Monthly Cost Projection</div>
+      <h2>Compare all 50 benchmark tickets across Stage 0, Stage 4, and Stage 4b</h2>
       <p class="section-intro">
-        Every row below comes directly from <span class="mono" style="font-size:0.84rem;">./data/traces.json</span> (300 live completions). Filter by routine/complex or regression class, click any ticket to inspect exact model routing, tokens, cached hits, 6-field diffs, and rationale, then project monthly volume costs (<span class="mono" style="font-size:0.84rem;">10k → 10M</span> req/mo).
+        Every row comes from <span class="mono" style="font-size:0.84rem;">./data/traces.json</span> (300 recorded completions). Click any ticket to compare Stage 0, Stage 4, and Stage 4b side by side, or project monthly spend across volume and complex-ticket share.
       </p>
+
+      <!-- DATASET PROVENANCE & 6-FIELD CONTRACT -->
+      <div class="grid-2" style="margin-bottom:1.15rem;">
+        <div class="card" style="padding:1rem 1.15rem;border-left:4px solid var(--teal);">
+          <span class="tag tag-teal" style="margin-bottom:0.35rem;">Dataset Provenance</span>
+          <p style="font-size:0.84rem;color:var(--ink-muted);line-height:1.55;">
+            All 50 tickets in <span class="mono" style="font-size:0.74rem;">bench/data/tasks_50.jsonl</span> are <strong>synthetic enterprise support, billing, SLA, refund, compliance, and legal cases</strong> authored alongside a 6-chapter corporate handbook (<span class="mono" style="font-size:0.74rem;">35</span> routine single-policy tickets, <span class="mono" style="font-size:0.74rem;">15</span> complex multi-clause overrides). There is no separate held-out split; the router rules and Qwen-72B selection were evaluated on this same 50-ticket set.
+          </p>
+        </div>
+        <div class="card" style="padding:1rem 1.15rem;border-left:4px solid var(--accent);">
+          <span class="tag tag-ochre" style="margin-bottom:0.35rem;">6-Field Exact-Match Contract</span>
+          <p style="font-size:0.84rem;color:var(--ink-muted);line-height:1.55;">
+            A ticket scores exact only when valid JSON matches <strong>all 6 fields</strong>: <span class="mono" style="font-size:0.73rem;">decision</span>, <span class="mono" style="font-size:0.73rem;">routing_queue</span>, <span class="mono" style="font-size:0.73rem;">approval_level</span>, <span class="mono" style="font-size:0.73rem;">sla_minutes</span>, <span class="mono" style="font-size:0.73rem;">policy_code</span> (case-insensitive), and <span class="mono" style="font-size:0.73rem;">monetary_impact_usd</span> (<span class="mono" style="font-size:0.73rem;">±$0.05</span>). <span class="mono" style="font-size:0.73rem;">confidence</span> and <span class="mono" style="font-size:0.73rem;">rationale</span> are logged but unscored. Invalid JSON counts as both a schema error and an accuracy miss.
+          </p>
+        </div>
+      </div>
 
       <!-- PART A: 50-TASK COMPARATOR & 50x6 MATRIX -->
       <div class="card" style="margin-bottom:1.25rem;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap;margin-bottom:0.75rem;">
-          <span class="tag tag-ochre">50-Task Live Trace Matrix (S0 → S4b) · Click Any Row to Diff</span>
-          <span class="mono" id="trace-count-pill" style="font-size:0.7rem;color:var(--ink-muted);">Hydrating ./data/traces.json…</span>
+          <span class="tag tag-ochre">50-Ticket Recorded Trace Matrix (S0 → S4b) · Click Any Row to Diff</span>
+          <span class="mono" id="trace-count-pill" style="font-size:0.7rem;color:var(--ink-muted);">Loading…</span>
         </div>
 
         <div class="filter-row" id="task-filters">
@@ -708,12 +809,12 @@
           <table>
             <thead>
               <tr>
-                <th>Task</th>
+                <th>Ticket</th>
                 <th>Tier / Category</th>
                 <th>Router Signals</th>
                 <th>S4 Model</th>
                 <th>S0 → S4 Cost</th>
-                <th>S4 Tok / Cache</th>
+                <th>S4 Tok / Cached</th>
                 <th>S0</th>
                 <th>S1</th>
                 <th>S2</th>
@@ -723,7 +824,7 @@
               </tr>
             </thead>
             <tbody id="task-tbody">
-              <tr><td colspan="12" class="mono" style="text-align:center;color:var(--ink-muted);">Loading 50 recorded tasks from ./data/traces.json…</td></tr>
+              <tr><td colspan="12" class="mono" style="text-align:center;color:var(--ink-muted);">Loading 50 recorded tickets…</td></tr>
             </tbody>
           </table>
         </div>
@@ -732,20 +833,20 @@
         <div id="task-inspector" style="margin-top:1.15rem;padding-top:1.1rem;border-top:2px solid var(--border);">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:0.6rem;flex-wrap:wrap;margin-bottom:0.6rem;">
             <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
-              <span class="tag tag-slate" id="insp-id">T-036</span>
+              <span class="tag tag-slate" id="insp-id">T-041</span>
               <span class="tag tag-ochre" id="insp-comp">COMPLEX · policy_conflict</span>
-              <span class="mono" id="insp-signals" style="font-size:0.7rem;color:var(--ink-muted);">Signals: multi_domain:sla+legal, meta:hipaa_baa_rider</span>
+              <span class="mono" id="insp-signals" style="font-size:0.7rem;color:var(--ink-muted);">Router signals: …</span>
             </div>
             <span class="mono" id="insp-savings" style="font-size:0.72rem;font-weight:700;color:var(--pass);">—</span>
           </div>
 
           <div class="grid-2" style="margin-bottom:0.75rem;">
             <div class="kv-box">
-              <div class="kv-k">Runtime Ticket Input (Zero Label Leakage)</div>
-              <p id="insp-ticket" style="font-size:0.84rem;margin-top:0.25rem;line-height:1.5;">Select any task above to compare its live Stage 0, Stage 4, and Stage 4b outputs.</p>
+              <div class="kv-k">Ticket text (router input)</div>
+              <p id="insp-ticket" style="font-size:0.84rem;margin-top:0.25rem;line-height:1.5;">Select any ticket above to compare its Stage 0, Stage 4, and Stage 4b outputs.</p>
             </div>
             <div class="kv-box">
-              <div class="kv-k">CRM Metadata &amp; Ground-Truth 6-Field Contract</div>
+              <div class="kv-k">CRM Metadata &amp; Expected 6-Field Output</div>
               <div id="insp-expected" class="mono" style="font-size:0.71rem;margin-top:0.25rem;line-height:1.55;">—</div>
             </div>
           </div>
@@ -760,8 +861,8 @@
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap;margin-bottom:0.85rem;">
           <div>
-            <span class="tag tag-teal">Client-Side FinOps Calculator · Zero Backend Needed</span>
-            <h3 style="font-size:1.08rem;font-weight:800;margin-top:0.35rem;">Monthly Volume Cost Projection (10k → 10M req/mo) &amp; CI Gate Threshold Simulator</h3>
+            <span class="tag tag-teal">Cost projection</span>
+            <h3 style="font-size:1.08rem;font-weight:800;margin-top:0.35rem;">Monthly Volume Projection (10k → 10M req/mo) &amp; Gate Threshold Simulator</h3>
           </div>
           <div id="vol-presets" style="display:flex;gap:0.35rem;flex-wrap:wrap;">
             <button class="tab-btn" data-vol="10000" type="button" onclick="setMonthlyVolume(10000)">10k</button>
@@ -774,7 +875,7 @@
 
         <div class="grid-3" style="margin-bottom:0.85rem;">
           <div>
-            <label class="field-label" for="calc-stage">Target Sprint Stage</label>
+            <label class="field-label" for="calc-stage">Target Stage</label>
             <select id="calc-stage" onchange="updateCalculator()"></select>
           </div>
           <div>
@@ -811,48 +912,51 @@
         <div class="calc-grid" id="calc-output">
           <!-- Dynamically computed -->
         </div>
+        <p class="mono" style="font-size:0.66rem;color:var(--ink-muted);margin-top:0.75rem;">
+          Extrapolation note: monthly figures scale the 50-ticket recorded per-request averages linearly, assuming constant prompt lengths, traffic mix, and provider cache-hit rates at higher volume.
+        </p>
       </div>
     </section>
 
-    <!-- §04 LIVE 6-STAGE BENCHMARK -->
+    <!-- §04 RECORDED 6-STAGE BENCHMARK -->
     <section class="section" id="benchmark">
-      <div class="section-kicker">§04 · Live 300-Call HF Router Benchmark (50 Tasks × 6 Stages)</div>
-      <h2>Stage 0 baseline through Stage 4 full sprint—and the rejected Stage 4b control</h2>
+      <div class="section-kicker">§04 · Recorded 300-Call Benchmark (50 Tickets × 6 Stages)</div>
+      <h2>Stage 0 baseline through Stage 4 routed—and the Stage 3 &amp; Stage 4b gate failures</h2>
       <p class="section-intro">
-        All 300 completions ran live against <span class="mono" style="font-size:0.84rem;">https://router.huggingface.co/v1/chat/completions</span> (<span class="mono" style="font-size:0.84rem;">temperature=0.0</span>). Below: chunky bordered comparison bars (with a visible 88.0% baseline floor and per-request p95 tail latency) plus the complete 6-stage telemetry table.
+        All 300 completions ran live on <span class="mono" style="font-size:0.84rem;">https://router.huggingface.co/v1/chat/completions</span> (<span class="mono" style="font-size:0.84rem;">temperature=0.0</span>) and are replayed here from <span class="mono" style="font-size:0.84rem;">results.json</span>. Charts below show cost, latency, and accuracy per stage.
       </p>
 
       <div class="grid-2" style="margin-bottom:1.15rem;">
         <div class="card">
-          <h3 style="font-size:1rem;font-weight:800;margin-bottom:0.25rem;">Live HF Cost per Request ($/req — log-scaled bars for readability)</h3>
-          <p style="font-size:0.78rem;color:var(--ink-muted);margin-bottom:0.8rem;">Lower is better. Stage 4 cuts live cost 12.10× ($0.002248 → $0.000186); Stage 4b is cheaper (46.46×) but rejected on accuracy.</p>
+          <h3 style="font-size:1rem;font-weight:800;margin-bottom:0.25rem;">Observed HF Cost per Request ($/req — log-scaled)</h3>
+          <p style="font-size:0.78rem;color:var(--ink-muted);margin-bottom:0.8rem;">Lower is better. Stage 4 cuts observed cost 12.10× ($0.002248 → $0.000186); Stage 4b is cheaper (46.46×) but fails the accuracy gate.</p>
           <div id="chart-cost"></div>
         </div>
         <div class="card">
-          <h3 style="font-size:1rem;font-weight:800;margin-bottom:0.25rem;">50-Task Batch Wall-Clock &amp; Per-Request p95 Latency</h3>
-          <p style="font-size:0.78rem;color:var(--ink-muted);margin-bottom:0.8rem;">Batch wall clock shrinks 8.29× isolated (Stage 1→2) and 10.67× combined (Stage 0→4), while Stage 4 p95 (4,464 ms) reflects Qwen-72B complex reasoning latency.</p>
+          <h3 style="font-size:1rem;font-weight:800;margin-bottom:0.25rem;">50-Ticket Batch Wall-Clock &amp; HTTP p95 Latency</h3>
+          <p style="font-size:0.78rem;color:var(--ink-muted);margin-bottom:0.8rem;">Batch wall clock shrinks 8.29× isolated (Stage 1→2) and 10.67× combined (Stage 0→4). Per-request HTTP p50/p95 excludes semaphore queue wait; Stage 4 p95 (4,464 ms) reflects Qwen-72B complex calls.</p>
           <div id="chart-latency"></div>
         </div>
       </div>
 
       <div class="card" style="margin-bottom:1.25rem;">
-        <h3 style="font-size:1rem;font-weight:800;margin-bottom:0.25rem;">Exact 6-Field Accuracy vs. 88.0% Stage 0 Baseline Floor (with Routine / Complex Split)</h3>
-        <p style="font-size:0.78rem;color:var(--ink-muted);margin-bottom:0.85rem;">Dashed vertical line marks the 88.0% CI gate floor. Stage 3 (84.0%) and Stage 4b (80.0%, complex 60.0%) fail the gate automatically.</p>
+        <h3 style="font-size:1rem;font-weight:800;margin-bottom:0.25rem;">Exact 6-Field Accuracy vs. 88.0% Baseline Floor (Routine / Complex Split)</h3>
+        <p style="font-size:0.78rem;color:var(--ink-muted);margin-bottom:0.85rem;">Dashed vertical line marks the 88.0% aggregate gate floor. Stage 3 (84.0%) and Stage 4b (80.0%, complex 60.0%) fail with exit 1.</p>
         <div id="chart-accuracy"></div>
       </div>
 
-      <div class="table-wrap">
+      <div class="table-wrap" style="margin-bottom:1.15rem;">
         <table>
           <thead>
             <tr>
               <th>Stage &amp; Models</th>
-              <th>Live HF $/req</th>
+              <th>Observed HF $/req</th>
               <th>HF Cut</th>
               <th>Ent. 3-Tier $/req</th>
               <th>Wall Clock (50)</th>
               <th>Speedup</th>
-              <th>p50 / p95 ms</th>
-              <th>Avg Tok / Cache %</th>
+              <th>HTTP p50 / p95 ms</th>
+              <th>Avg Tok / Cached %</th>
               <th>Exact Acc (R / C)</th>
               <th>Wilson 95% CI</th>
               <th>Schema</th>
@@ -860,111 +964,171 @@
             </tr>
           </thead>
           <tbody id="bench-tbody">
-            <tr><td colspan="12" class="mono" style="text-align:center;color:var(--ink-muted);">Hydrating 6-stage metrics from ./data/results.json…</td></tr>
+            <tr><td colspan="12" class="mono" style="text-align:center;color:var(--ink-muted);">Loading 6-stage metrics…</td></tr>
           </tbody>
         </table>
       </div>
 
+      <!-- RATE-CARD & COST-BASIS TABLE -->
+      <div class="card" style="margin-bottom:1.1rem;">
+        <span class="tag tag-ochre" style="margin-bottom:0.45rem;">Cost Basis &amp; Rate Cards ($ per 1M Tokens)</span>
+        <h3 style="font-size:1rem;font-weight:800;margin-bottom:0.35rem;">How the four reported cost-reduction ratios are computed from the same 300 traces</h3>
+        <p style="font-size:0.83rem;color:var(--ink-muted);margin-bottom:0.75rem;">
+          Stage 0 billed across dynamic HF Router upstream providers (effective <span class="mono">$0.524/1M</span> vs. <span class="mono">$0.72/1M</span> reference), whereas Stage 4 billed at reference rates. To separate routing/compaction gains from provider-rate differences, all four cost views are reported side by side:
+        </p>
+        <div class="table-wrap" style="box-shadow:none;">
+          <table>
+            <thead>
+              <tr>
+                <th>Cost View</th>
+                <th>Llama-3.3-70B (In / Cached / Out)</th>
+                <th>Qwen2.5-72B (In / Cached / Out)</th>
+                <th>Llama-3.1-8B (In / Cached / Out)</th>
+                <th>Stage 0 → Stage 4 $/req</th>
+                <th>Stage 4 Cut</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Observed HF Router</strong></td>
+                <td class="mono">dynamic (~$0.524 eff.)</td>
+                <td class="mono">$0.36 / $0.18 / $0.40</td>
+                <td class="mono">$0.05 / $0.025 / $0.08</td>
+                <td class="mono">$0.002248 → $0.000186</td>
+                <td class="mono"><strong>12.10×</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Uniform HF Reference Card</strong></td>
+                <td class="mono">$0.72 / $0.36 / $0.72</td>
+                <td class="mono">$0.36 / $0.18 / $0.40</td>
+                <td class="mono">$0.05 / $0.025 / $0.08</td>
+                <td class="mono">$0.003089 → $0.000186</td>
+                <td class="mono"><strong>16.63×</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Enterprise 3-Tier (90% cache disc.)</strong></td>
+                <td class="mono">$3.00 / $0.30 / $15.00</td>
+                <td class="mono">$2.50 / $0.25 / $10.00</td>
+                <td class="mono">$0.25 / $0.025 / $1.25</td>
+                <td class="mono">$0.014236 → $0.001508</td>
+                <td class="mono"><strong>9.44×</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Constant-Flagship Enterprise</strong></td>
+                <td class="mono">$3.00 / $0.30 / $15.00</td>
+                <td class="mono">$3.00 / $0.30 / $15.00</td>
+                <td class="mono">$0.25 / $0.025 / $1.25</td>
+                <td class="mono">$0.014236 → $0.001880</td>
+                <td class="mono"><strong>7.57×</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
       <div class="footnote" id="bench-footnote">
-        <strong>Benchmark Methodology &amp; Statistical Footnote:</strong> Recorded <span class="mono">2026-12-09T06:52:12Z</span> on <span class="mono">https://router.huggingface.co/v1/chat/completions</span> (300 live completions, <span class="mono">temperature=0.0</span>, <span class="mono">escalation_count=0</span> live). Stage 0 <span class="mono">Llama-3.3-70B</span> billed across dynamic HF Router upstream providers (<span class="mono">$0.000452–$0.003105/req</span>, effective <span class="mono">$0.524/1M</span> vs <span class="mono">$0.72/1M</span> ref); Stage 4 billed deterministically at reference rates (<strong>16.63×</strong> vs uniform <span class="mono">$0.72</span>, <strong>12.10×</strong> observed live, <strong>9.44×</strong> 3-tier enterprise, <strong>7.57×</strong> constant-flagship enterprise). At <span class="mono">n=50</span> single run, Stage 4 vs Stage 0 (6 fixed, 4 broken, McNemar <span class="mono">p≈0.75</span>) is within sampling noise; complex-tier Qwen-72B vs 8B (<span class="mono">15/15</span> vs <span class="mono">9/15</span>, <span class="mono">p≈0.03</span>) is statistically significant.
+        <strong>Methodology &amp; Statistical Notes:</strong> Recorded <span class="mono">2026-12-09T06:52:12Z</span> on <span class="mono">https://router.huggingface.co/v1/chat/completions</span> (300 completions, <span class="mono">temperature=0.0</span>, <span class="mono">escalation_count=0</span>). Cached percentage is <strong>cached prompt tokens ÷ total prompt tokens</strong> (not request hit rate), billed at a ~50% read discount on HF Router and 90% on the enterprise rate card. At <span class="mono">n=50</span> single run: Stage 4 vs. Stage 0 overall (<span class="mono">46/50</span> vs. <span class="mono">44/50</span>; 6 fixed, 4 broken, exact McNemar <span class="mono">p≈0.75</span>) is within sampling noise—treat accuracy as held, not proven higher. On the 15 complex tickets, Qwen-72B vs. Llama-3.3-70B (<span class="mono">15/15</span> vs. <span class="mono">11/15</span>, 4 discordant pairs) has exact McNemar <span class="mono">p=0.125</span> (and Qwen was chosen on these same 15 tickets); Qwen-72B vs. Llama-3.1-8B (<span class="mono">15/15</span> vs. <span class="mono">9/15</span>, 6 discordant pairs) has exact McNemar <span class="mono">p=0.031</span>.
       </div>
     </section>
 
-    <!-- §05 ENGINEERING TRADE-OFFS & CLAUDE FABLE 5.2 REVIEW -->
+    <!-- §05 TRADE-OFFS & LIMITATIONS -->
     <section class="section" id="tradeoffs">
-      <div class="section-kicker">§05 · Engineering Trade-Offs &amp; Staff Review Findings</div>
-      <h2>Honest FinOps nuances uncovered by trace forensics &amp; Claude Fable 5.2 review</h2>
+      <div class="section-kicker">§05 · Trade-Offs &amp; Limitations</div>
+      <h2>Where the savings actually came from, and what this benchmark doesn't prove</h2>
       <p class="section-intro">
-        Every production optimization has sharp edges. Below are the exact failure modes, attribution nuances, and code boundaries surfaced when auditing the 300 live traces with a Staff FinOps / AI Platform lens.
+        Four things the per-request traces show that the headline ratios hide.
       </p>
 
       <div class="grid-2" style="margin-bottom:1.2rem;">
         <div class="problem-card" style="border-top-color:#B45309;">
           <div>
-            <span class="tag tag-ochre">Trade-Off 01 · Compaction vs. KV Cache Attribution</span>
-            <h3>Qwen-72B Had 0% Cache Hits &amp; 83.4% of Stage 4 Spend</h3>
-            <p>Stage 4's <span class="mono" style="font-size:0.75rem;">38.2%</span> cache rate came 100% from <span class="mono" style="font-size:0.75rem;">Llama-3.1-8B</span> (<span class="mono" style="font-size:0.75rem;">20,992 / 35,413 = 59.3%</span> cached, saving ~$0.0005 — ~5.6% of Stage 4 spend, ~0.5% of total savings). Qwen-72B (<span class="mono" style="font-size:0.75rem;">$0.007742 / $0.009287</span>) had 0 cached tokens across all 15 calls. Prompt compaction (<span class="mono" style="font-size:0.75rem;">−74.2%</span> tokens) and routing/model swap drove <strong>&gt;99% of the cost savings</strong>.</p>
+            <span class="tag tag-ochre">01 · Cost &amp; Cache Attribution</span>
+            <h3>Qwen-72B had 0% cached tokens and 83.4% of Stage 4 spend</h3>
+            <p>Stage 4's <span class="mono" style="font-size:0.75rem;">38.2%</span> cached-token share came entirely from <span class="mono" style="font-size:0.75rem;">Llama-3.1-8B</span> (<span class="mono" style="font-size:0.75rem;">20,992 / 35,413 = 59.3%</span> across 4 single-domain prefixes), saving ~$0.0005 (~5.6% of Stage 4 spend, ~0.5% of total savings). All 15 <span class="mono" style="font-size:0.75rem;">Qwen2.5-72B</span> calls (<span class="mono" style="font-size:0.75rem;">$0.007742 / $0.009287</span>) reported 0 cached tokens across 7 distinct multi-domain prefix keys. Prompt compaction (<span class="mono" style="font-size:0.75rem;">−74.2%</span> tokens) and routing/model selection drove <strong>&gt;99% of the savings</strong>. Above a <strong>38.3% complex share</strong>, the 10× observed cost target breaks.</p>
           </div>
-          <div class="problem-stat">Action: Track per-tier spend &amp; cache separately; above 38.3% complex mix, 10× live target breaks.</div>
+          <div class="problem-stat">Next: track per-tier spend &amp; cache separately; collapse complex prefixes or pin a caching provider.</div>
         </div>
 
         <div class="problem-card" style="border-top-color:#DC2626;">
           <div>
-            <span class="tag tag-fail">Trade-Off 02 · Compact-Prompt Regression &amp; Error Dollars</span>
-            <h3>2 of 4 Stage 4 Misses Were Prompt Regressions—and 1 Error Cost $187.50</h3>
-            <p><span class="mono" style="font-size:0.75rem;">T-023</span> &amp; <span class="mono" style="font-size:0.75rem;">T-024</span> (<span class="mono" style="font-size:0.75rem;">sla_minutes=240</span> vs <span class="mono" style="font-size:0.75rem;">120</span>) failed on <strong>both</strong> 70B (Stages 1–2) and 8B (Stages 3–4) because models copied "240" from the <span class="mono" style="font-size:0.75rem;">POL-SLA-02</span> title. Meanwhile, 8B's silent error on <span class="mono" style="font-size:0.75rem;">T-022</span> (<span class="mono" style="font-size:0.75rem;">confidence=1.0</span>) overpaid a credit by <strong>$187.50</strong>—equal to inference savings on ~91k requests.</p>
+            <span class="tag tag-fail">02 · Prompt Regressions &amp; Error Dollars</span>
+            <h3>Two Stage 4 misses came from compaction, and one 8B error cost $187.50</h3>
+            <p><span class="mono" style="font-size:0.75rem;">T-023</span> and <span class="mono" style="font-size:0.75rem;">T-024</span> failed on <strong>both</strong> 70B (Stages 1–2) and 8B (Stages 3–4): models copied <span class="mono" style="font-size:0.75rem;">240</span> from the <span class="mono" style="font-size:0.75rem;">POL-SLA-02</span> heading (<span class="mono" style="font-size:0.75rem;">&gt;= 240 Minutes Unscheduled Downtime</span>) into <span class="mono" style="font-size:0.75rem;">sla_minutes</span> instead of the clause's <span class="mono" style="font-size:0.75rem;">120</span>. The other two misses (<span class="mono" style="font-size:0.75rem;">T-012</span>, <span class="mono" style="font-size:0.75rem;">T-022</span>) were 8B routine errors—<span class="mono" style="font-size:0.75rem;">T-022</span> returned <span class="mono" style="font-size:0.75rem;">confidence=1.0</span> while overpaying a credit by <strong>$187.50</strong>, passing the runtime invariant check undetected.</p>
           </div>
-          <div class="problem-stat">Action: Derive queue/approval/SLA deterministically from policy_code + verify credit math in code.</div>
+          <div class="problem-stat">Next: derive queue, approval, and SLA deterministically from policy_code; compute credits in Python.</div>
         </div>
 
         <div class="problem-card" style="border-top-color:#0F766E;">
           <div>
-            <span class="tag tag-teal">Trade-Off 03 · Batch Throughput vs. p95 Tail Latency</span>
-            <h3>10.67× Wall-Clock Speedup Came With a 4,464 ms p95 Tail</h3>
-            <p>Async <span class="mono" style="font-size:0.75rem;">c=10</span> cut 50-task wall clock from 112.52s to 10.54s (<span class="mono" style="font-size:0.75rem;">4.74 req/s</span>) and halved <span class="mono" style="font-size:0.75rem;">p50</span> (1,748 → 884 ms), but <span class="mono" style="font-size:0.75rem;">p95</span> improved only 15.2% (5,265 → 4,464 ms) and rose above Stage 2 (3,352 ms) because Qwen-72B complex calls averaged 4,153 ms vs 3,038 ms baseline.</p>
+            <span class="tag tag-teal">03 · Batch Speedup vs. Interactive Tail</span>
+            <h3>10.67× faster batch wall clock came with a 4,464 ms p95 tail</h3>
+            <p>Async <span class="mono" style="font-size:0.75rem;">c=10</span> reduced 50-ticket wall clock from 112.52s to 10.54s (<span class="mono" style="font-size:0.75rem;">4.74 req/s</span>), and fast 8B routine calls (avg 760 ms) lowered Stage 4 <span class="mono" style="font-size:0.75rem;">p50</span> to 884 ms. However, <span class="mono" style="font-size:0.75rem;">p95</span> improved only 15.2% (5,265 → 4,464 ms) and rose above Stage 2 (3,352 ms) because Qwen-72B complex calls averaged 4,153 ms vs. Stage 0 complex avg 3,038 ms. Reported HTTP latencies also exclude queue wait for a semaphore slot.</p>
           </div>
-          <div class="problem-stat">Action: Separate batch-throughput SLAs from interactive p95 SLAs; measure queue wait end-to-end.</div>
+          <div class="problem-stat">Next: track queue wait end-to-end and set separate SLAs for batch throughput vs. interactive p95.</div>
         </div>
 
         <div class="problem-card" style="border-top-color:#6D28D9;">
           <div>
-            <span class="tag tag-violet">Trade-Off 04 · Provider Variance &amp; Offline CI Gate Scope</span>
-            <h3>Dynamic Multi-Provider Pricing vs. Deterministic Rate Cards</h3>
-            <p>Stage 0 (<span class="mono" style="font-size:0.75rem;">c=1</span>, 0% cache) varied ~7× per call (<span class="mono" style="font-size:0.75rem;">$0.00045–$0.00311</span>) across HF Router upstream providers, and GitHub Actions' <span class="mono" style="font-size:0.75rem;">cost-sprint gate</span> replays committed <span class="mono" style="font-size:0.75rem;">results.json</span> offline without invoking live models on PRs.</p>
+            <span class="tag tag-violet">04 · Gate Scope, Provider Drift &amp; Holdout</span>
+            <h3>Offline CI replay, aggregate-only floor, and no held-out test set</h3>
+            <p>First, Stage 0 billed across dynamic HF Router upstream providers (~7× per-call spread: <span class="mono" style="font-size:0.75rem;">$0.00045–$0.00311</span>), while Stage 4 billed at fixed reference rates. Second, <span class="mono" style="font-size:0.75rem;">cost-sprint gate</span> replays committed <span class="mono" style="font-size:0.75rem;">results.json</span> offline in CI and checks <strong>aggregate</strong> accuracy—meaning a routine gain could theoretically mask a complex regression. Third, the router rules and Qwen-72B choice were tuned and evaluated on the same 50 synthetic tickets.</p>
           </div>
-          <div class="problem-stat">Action: Pin providers in multi-run nightly evals; report live + 3-tier + constant-flagship rate cards.</div>
+          <div class="problem-stat">Next: add a per-tier complex accuracy floor to the gate, pin providers, and validate on a held-out set.</div>
         </div>
       </div>
 
-      <div class="grid-2" style="margin-bottom:1.2rem;">
+      <div class="grid-2">
         <div class="card">
-          <span class="tag tag-teal" style="margin-bottom:0.45rem;">Python · src/cost_sprint/router.py</span>
-          <h3 style="font-size:1rem;font-weight:800;margin-bottom:0.4rem;">Zero-Leakage Deterministic Complexity Router</h3>
-          <p style="font-size:0.83rem;color:var(--ink-muted);margin-bottom:0.65rem;">Inspects strictly runtime ticket text and CRM flags (never dataset labels) to split 35 routine vs. 15 complex tickets before invoking any LLM.</p>
+          <span class="tag tag-teal" style="margin-bottom:0.45rem;">src/cost_sprint/router.py</span>
+          <h3 style="font-size:1rem;font-weight:800;margin-bottom:0.4rem;">Rule-Based Complexity Router (Ticket Text + CRM Only)</h3>
+          <p style="font-size:0.83rem;color:var(--ink-muted);margin-bottom:0.65rem;">Matches multi-domain overlap, compliance flags, credit thresholds ($2,000 prior / $4,500 cumulative / $2,500 single), and legal/override regex cues before calling an LLM.</p>
           <pre class="code-panel">def classify_complexity(task: TriageTask) -&gt; RoutingDecision:
-    domains = retrieve_domains(task.ticket_text, task.metadata)
+    text, meta, signals = task.ticket_text, task.metadata, []
+    domains = retrieve_domains(text, meta)
     if len(domains) &gt;= 2:
         signals.append(f"multi_domain:{'+'.join(domains)}")
-    if meta.get("sanctions_flag"):
-        signals.append("meta:sanctions_flag")
+    for flag in ("sanctions_flag", "active_litigation_hold",
+                 "breach_reported", "audit_freeze_active"):
+        if meta.get(flag): signals.append(f"meta:{flag}")
     if meta.get("has_hipaa_baa") is True:
         signals.append("meta:hipaa_baa_rider")
+    prior_90d = float(meta.get("prior_90d_credits_usd", 0.0) or 0.0)
+    amount = float(meta.get("requested_amount_usd") or meta.get("monthly_fee_usd") or 0.0)
     if prior_90d &gt;= 2000.0 or (prior_90d &gt; 0 and prior_90d + amount &gt; 4500.0):
         signals.append("meta:cumulative_credit_threshold")
-    return RoutingDecision(route_to_flagship=len(signals) &gt; 0, ...)</pre>
+    if float(meta.get("requested_amount_usd", 0.0) or 0.0) &gt; 2500.0:
+        signals.append("meta:high_value_request")
+    for name, pat in (*LEGAL_COMPLIANCE_PATTERNS, *COMPLEX_OVERRIDE_PATTERNS):
+        if pat.search(text): signals.append(f"cue:{name}"); break
+    return RoutingDecision("complex" if signals else "routine", bool(signals), tuple(signals))</pre>
         </div>
         <div class="card">
-          <span class="tag tag-fail" style="margin-bottom:0.45rem;">Python · src/cost_sprint/evaluator.py</span>
-          <h3 style="font-size:1rem;font-weight:800;margin-bottom:0.4rem;">Blocking CI Quality &amp; Cost Gate (exit 0 / 1 / 2)</h3>
-          <p style="font-size:0.83rem;color:var(--ink-muted);margin-bottom:0.65rem;">Blocks Stage 3 (84.0%) and Stage 4b (80.0%, complex 60.0%) with <span class="mono">exit 1</span> while enforcing ≥10× live cost cut on Stage 4.</p>
-          <pre class="code-panel">delta_pp = round(accuracy_pct - baseline_accuracy_pct, 2)
-if delta_pp &lt; -max_allowed_drop_pp:
-    reasons.append(f"Eval accuracy regressed by {delta_pp:+.1f} pp...")
-if schema_validity_pct &lt; min_schema_validity_pct:
-    reasons.append(f"Schema validity below {min_schema_validity_pct}%")
-if reasons:
-    return GateVerdict(status="FAIL_QUALITY_REGRESSION", exit_code=1)
-if stage_id == "stage_4_full_sprint" and cost_reduction_hf &lt; 10.0:
-    return GateVerdict(status="FAIL_COST_TARGET", exit_code=2)</pre>
+          <span class="tag tag-fail" style="margin-bottom:0.45rem;">src/cost_sprint/evaluator.py</span>
+          <h3 style="font-size:1rem;font-weight:800;margin-bottom:0.4rem;">Offline CI Quality &amp; Cost Gate (exit 0 / 1 / 2)</h3>
+          <p style="font-size:0.83rem;color:var(--ink-muted);margin-bottom:0.65rem;">Fails Stage 3 (84.0%, −4.0 pp) and Stage 4b (80.0%, −8.0 pp) with <span class="mono">exit 1</span>; checks aggregate accuracy, schema validity, and Stage 4 cost reduction.</p>
+          <pre class="code-panel">def evaluate_stage_gate(stage_id, accuracy_pct, schema_validity_pct,
+                        cost_reduction_hf, baseline_accuracy_pct,
+                        max_allowed_drop_pp=0.0, min_schema_validity_pct=98.0,
+                        min_cost_reduction_for_final=10.0) -&gt; GateVerdict:
+    reasons = []
+    delta_pp = round(accuracy_pct - baseline_accuracy_pct, 2)
+    if delta_pp &lt; -max_allowed_drop_pp:
+        reasons.append(f"Eval accuracy regressed by {delta_pp:+.1f} pp ({accuracy_pct:.1f}% vs baseline {baseline_accuracy_pct:.1f}%).")
+    if schema_validity_pct &lt; min_schema_validity_pct:
+        reasons.append(f"JSON schema validity {schema_validity_pct:.1f}% below floor {min_schema_validity_pct:.1f}%.")
+    if reasons:
+        return GateVerdict(status="FAIL_QUALITY_REGRESSION", exit_code=1, reasons=reasons)
+    if stage_id == "stage_4_full_sprint" and cost_reduction_hf &lt; min_cost_reduction_for_final:
+        return GateVerdict(status="FAIL_COST_TARGET", exit_code=2, reasons=["Below cost target"])
+    return GateVerdict(status="PASS", exit_code=0, reasons=["All gate checks passed"])</pre>
         </div>
-      </div>
-
-      <div class="card" style="border-left:5px solid #B45309;">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.6rem;flex-wrap:wrap;margin-bottom:0.55rem;">
-          <span class="tag tag-ochre">Staff FinOps / AI Platform Review · Claude Fable 5.2 (Pass 1 + Pass 2)</span>
-          <span class="tag tag-pass">Pass 2 Verdict: Advance to Loop</span>
-        </div>
-        <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:0.45rem;">Pass 1 Forensics → Pass 2 Verification (Full Transcript in <span class="mono" style="font-size:0.86rem;">doc/fable52_review.md</span>)</h3>
-        <p style="font-size:0.87rem;color:var(--ink-muted);margin-bottom:0.65rem;">
-          In Pass 1, Claude Fable 5.2 audited all 300 live traces with <span class="mono" style="font-size:0.78rem;">jq</span> and flagged 10 technical attribution &amp; FinOps rigor items. In Pass 2, it re-verified all numbers against the traces, upgraded the verdict to <strong>Advance to the loop</strong>, and caught 5 remaining UI/doc polish items—all fixed below:
-        </p>
-        <ul style="margin-left:1.25rem;font-size:0.86rem;color:var(--ink);line-height:1.6;">
-          <li><strong>Causal honesty on misses:</strong> Separated compact-prompt regressions (<span class="mono" style="font-size:0.76rem;">T-023</span>, <span class="mono" style="font-size:0.76rem;">T-024</span>, also failing on 70B) from true 8B errors (<span class="mono" style="font-size:0.76rem;">T-012</span>, <span class="mono" style="font-size:0.76rem;">T-022</span>), listed all 6 Stage 4b complex failures (including <span class="mono" style="font-size:0.76rem;">T-040</span>), and clarified Stage 4b failed strictly on accuracy (98.0% schema met floor).</li>
-          <li><strong>FinOps cost &amp; statistical rigor:</strong> Documented Stage 0's 7× HF Router provider variance, Qwen's 0% cache hits / 83.4% spend share (&gt;99% of savings from compaction + routing), constant-flagship 7.57× enterprise sensitivity, dynamic complex-share break-even, Wilson 95% CIs + paired exact McNemar <span class="mono" style="font-size:0.76rem;">p</span>-values, and <span class="mono" style="font-size:0.76rem;">T-022</span>'s $187.50 error-dollar trade-off.</li>
-          <li><strong>Static portability &amp; Pass 2 UI polish:</strong> Rebuilt on relative paths (<span class="mono" style="font-size:0.76rem;">./data/results.json</span>, <span class="mono" style="font-size:0.76rem;">./data/traces.json</span>, <span class="mono" style="font-size:0.76rem;">./architecture.svg</span>) with CI <span class="mono" style="font-size:0.76rem;">cmp</span> parity checks, exact volume preset state (no 5M drift), dynamic mix cap, non-clipping bar labels, and event-delegated task selection.</li>
-        </ul>
       </div>
     </section>
+
+    <footer class="page-footer">
+      <span>Stack: Python 3.12 · asyncio · httpx · Pydantic v2 · FastAPI · Hugging Face Inference Router</span>
+      <span>Data: <span class="mono">./data/results.json</span> &amp; <span class="mono">./data/traces.json</span> (300 recorded calls)</span>
+    </footer>
   </main>
 
   <script>
@@ -975,6 +1139,15 @@ if stage_id == "stage_4_full_sprint" and cost_reduction_hf &lt; 10.0:
       stage_3_complexity_routing: "71.5–91.7%",
       stage_4_full_sprint: "81.2–96.8%",
       stage_4b_unchecked_8b: "67.0–88.8%",
+    };
+
+    const STAGE_LABELS = {
+      stage_0_baseline: "Stage 0 — Baseline (100% Llama-3.3-70B)",
+      stage_1_prefix_cache_compact: "Stage 1 — Compact + Prefix Cache (70B)",
+      stage_2_async_batching: "Stage 2 — Async Batching c=10 (70B)",
+      stage_3_complexity_routing: "Stage 3 — Routed (8B + Llama-70B)",
+      stage_4_full_sprint: "Stage 4 — Routed (8B + Qwen-72B, c=10)",
+      stage_4b_unchecked_8b: "Stage 4b — 8B Only Control (Escalation Off)",
     };
 
     const STAGE_ORDER = [
@@ -989,53 +1162,164 @@ if stage_id == "stage_4_full_sprint" and cost_reduction_hf &lt; 10.0:
     const FLOW_STAGES = [
       {
         stageId: "stage_0_baseline",
-        title: "Stage 0 — Slow Expensive Baseline (Llama-3.3-70B · c=1 · Uncached)",
-        promptMode: "Full 4.0k Handbook + Header",
+        title: "Stage 0 — Baseline (Llama-3.3-70B · c=1 · Uncached)",
+        promptMode: "Full 6-Chapter Handbook",
         promptTok: "4,176 avg tok (0% cut)",
         conc: "Sequential (c=1)",
-        cacheNote: "[REQUEST_ID] busts KV cache",
-        cachePct: "KV Cache: 0.0%",
+        cacheNote: "[REQUEST_ID] at byte 0",
+        cachePct: "Cached tok: 0.0%",
         routerMode: "No Routing (100% 70B)",
         routerR: "0 → Fast 8B",
         routerC: "50 → Llama-3.3-70B",
+        routerSub: "All tickets to 70B",
+        routerSub2: "Escalation off",
         fastActive: false,
         flagActive: true,
         fastCount: "0 calls (unused)",
         fastDetail: "—",
-        flagKicker: "FLAGSHIP · $0.72/1M REF",
+        flagKicker: "70B TIER · $0.72/1M REF",
         flagModel: "Llama-3.3-70B-Instruct",
         flagCount: "50 calls · $0.002248/req",
         flagDetail: "0.0% cached · 88.0% (44/50)",
         gateStatus: "BASELINE",
-        gateExit: "exit 0 · FLOOR",
+        gateExit: "BASELINE FLOOR",
         gateTone: "slate",
-        callout: "<strong>Stage 0 Baseline:</strong> Full ~4.0k-token handbook + dynamic [REQUEST_ID] header sent sequentially (c=1) to Llama-3.3-70B. 0.0% KV cache hits, $0.002248/req ($2,248.20/1M), 112.52s wall clock, and 88.0% exact accuracy (44/50).",
+        blockStamp: "",
+        callout: "<strong>Stage 0 — Baseline:</strong> Full 6-chapter handbook + unique [REQUEST_ID] header sent sequentially (c=1) to Llama-3.3-70B. 0.0% cached tokens, $0.002248/req ($2,248.18 per 1M req from $0.112409/50), 112.52s wall clock, and 88.0% exact accuracy (44/50: 32/35 routine, 12/15 complex).",
         badgeText: "BASELINE FLOOR",
+        hood: {
+          title: "Why a dynamic header at byte 0 forces full recomputation on every request",
+          source: "src/cost_sprint/retriever.py · build_baseline_prompt()",
+          codeFile: "src/cost_sprint/retriever.py",
+          steps: [
+            {
+              title: "Unique request header breaks KV prefix matching at token 0",
+              body: "Inference engines reuse KV attention cache only for the longest identical token prefix starting at position 0. Prepending [REQUEST_ID=req-T-001-0001] makes the shared prefix 0 tokens long, forcing the server to re-prefill all ~4,176 tokens on every call."
+            },
+            {
+              title: "All 6 handbook chapters (~14.8k chars) are stuffed into every prompt",
+              body: "Every ticket carries the full header (1,199 chars), precedence rules (1,012 chars), and all six policy chapters (triage, billing, SLA, refunds, compliance, legal) even when a ticket only touches one domain. Unrelated rules distracted 70B on T-014, T-016, and T-026."
+            },
+            {
+              title: "Sequential execution (c=1) leaves the client idle for 112.5 seconds",
+              body: "Each ticket awaits a ~2.25s remote completion before dispatching the next (0.44 req/s). Note that Stage 1 bundles header removal and chapter compaction together, so this run does not measure moving the header alone."
+            }
+          ],
+          visualLabel: "Prompt Byte Layout (Stage 0 — 0% Cacheable)",
+          visualHtml: `
+            <div class="prompt-strip">
+              <span class="pseg pseg-bust">[REQUEST_ID=req-T-001-0001] (unique → breaks cache at byte 0)</span>
+              <span class="pseg pseg-neutral">Header + Precedence + All 6 Chapters (~14.8k chars)</span>
+              <span class="pseg pseg-var">CRM JSON + Ticket (~435 chars)</span>
+            </div>
+          `,
+          mathTitle: "Stage 0 Recorded Arithmetic (n=50)",
+          mathRows: [
+            ["Prompt tokens (50 calls)", "208,800 tok (4,176 avg / req)"],
+            ["Cached tokens", "0 / 208,800 (0.0%)"],
+            ["Observed HF billing", "$0.112409 total ($0.002248/req, dynamic providers)"],
+            ["Enterprise 3-tier eq.", "$0.711780 total ($0.014236/req @ $3/$15)"],
+            ["Wall clock / HTTP lat.", "112.52s (0.44 req/s) · p50 1,748ms / p95 5,265ms"],
+            ["Baseline misses (6/50)", "Routine: T-014, T-016, T-026 · Complex: T-036, T-038, T-042"]
+          ],
+          exampleHtml: "",
+          exampleFail: false,
+          code: `def build_baseline_prompt(task: TriageTask, request_seq: int) -> BuiltPrompt:
+    # Dynamic header at byte 0 invalidates upstream KV prefix caching
+    dynamic_header = (
+        f"[REQUEST_ID=req-{task.task_id}-{request_seq:04d} | "
+        f"PIPELINE=v0-baseline | TASK_CATEGORY_HINT=unspecified]\\n"
+        "You are CloudScale Corp's enterprise compliance and support triage assistant.\\n\\n"
+    )
+    system_prompt = dynamic_header + get_full_handbook()  # all 6 chapters (~14.8k chars)
+    user_prompt = f"Account Metadata:\\n{json.dumps(task.metadata, indent=2)}\\n\\nTicket:\\n{task.ticket_text}"
+    return BuiltPrompt(system_prompt=system_prompt, user_prompt=user_prompt, prefix_key=f"uncached-{task.task_id}", ...)`
+        }
       },
       {
         stageId: "stage_1_prefix_cache_compact",
-        title: "Stage 1 — Compact Policy Retrieval + Canonical Prefix (Llama-3.3-70B · c=1)",
+        title: "Stage 1 — Compact Retrieval + Canonical Prefix (Llama-3.3-70B · c=1)",
         promptMode: "Compact + Prefix-Sorted",
         promptTok: "1,078 avg tok (−74.2%)",
         conc: "Sequential (c=1)",
-        cacheNote: "Static domain system prefix",
-        cachePct: "KV Cache: 13.4%",
+        cacheNote: "Static domain prefix",
+        cachePct: "Cached tok: 13.4%",
         routerMode: "No Routing (100% 70B)",
         routerR: "0 → Fast 8B",
         routerC: "50 → Llama-3.3-70B",
+        routerSub: "All tickets to 70B",
+        routerSub2: "Escalation off",
         fastActive: false,
         flagActive: true,
         fastCount: "0 calls (unused)",
         fastDetail: "—",
-        flagKicker: "FLAGSHIP · $0.72/1M REF",
+        flagKicker: "70B TIER · $0.72/1M REF",
         flagModel: "Llama-3.3-70B-Instruct",
         flagCount: "50 calls · $0.000655/req",
         flagDetail: "13.4% cached · 90.0% (45/50)",
         gateStatus: "PASS",
-        gateExit: "exit 0 · +2.0 pp",
+        gateExit: "PASS (exit 0)",
         gateTone: "pass",
-        callout: "<strong>Stage 1 Compact + Prefix Cache:</strong> Stripping irrelevant handbook chapters cut prompt tokens 74.2% (4,176 → 1,078) and live cost 3.43× ($0.000655/req). Net +2.0 pp: fixed T-014, T-016, T-026 while regressing T-023 &amp; T-024 on POL-SLA-02 heading copy.",
-        badgeText: "PASS · 3.43× CUT",
+        blockStamp: "",
+        callout: "<strong>Stage 1 — Compact + Prefix Cache:</strong> Deterministic chapter retrieval cut prompt tokens 74.2% (4,176 → 1,078), lowered sequential wall clock 1.39× (112.52s → 80.89s), and cut HF cost 3.43× ($0.000655/req). Accuracy reached 90.0% (45/50): fixed T-014, T-016, T-026 while regressing T-023 and T-024.",
+        badgeText: "PASS (exit 0)",
+        hood: {
+          title: "How deterministic chapter retrieval and prefix sorting cut 74.2% of prompt tokens",
+          source: "src/cost_sprint/retriever.py & pipeline.py",
+          codeFile: "src/cost_sprint/retriever.py",
+          steps: [
+            {
+              title: "Deterministic domain retrieval selects only governing chapters",
+              body: "retrieve_domains() matches ticket text and CRM flags (sanctions_flag, active_litigation_hold, has_hipaa_baa, prior_90d_credits_usd >= $2,000) against 6 policy domains. Routine tickets pull 1 chapter (~1,007 tok); complex multi-clause tickets pull 2 chapters plus PRECEDENCE_RULES (~1,244 tok)."
+            },
+            {
+              title: "Static canonical system prefix unlocks provider KV cache",
+              body: "Removing [REQUEST_ID] and assembling [HANDBOOK_HEADER] + [optional PRECEDENCE_RULES] + [chapters in fixed DOMAIN_ORDER] produces byte-identical system prompts for every ticket in the same domain. Variable ticket text and compact CRM JSON move to the end of the user message."
+            },
+            {
+              title: "Sorting by prefix_key clusters identical prefixes back-to-back",
+              body: "run_stage() sorts tasks by (prefix_key, task_id) so all 10 triage tickets fire consecutively before billing, SLA, and refunds—maximizing warm KV hits before cache eviction. Cached tokens reached 13.4% (the first call per domain is always cold, and HF Router spreads calls across upstream replicas)."
+            },
+            {
+              title: "Shorter prefill gives a 1.39× latency win—and reveals a compaction bug",
+              body: "Sequential wall clock fell 112.52s → 80.89s purely from shorter prompts. In this single run, T-014, T-016, and T-026 flipped right after compaction, while T-023 and T-024 regressed because 70B copied '240' from the POL-SLA-02 heading instead of the clause's sla_minutes=120."
+            }
+          ],
+          visualLabel: "Prompt Byte Layout (Stage 1+ — Byte-0 Cacheable Prefix)",
+          visualHtml: `
+            <div class="prompt-strip">
+              <span class="pseg pseg-static">HANDBOOK_HEADER (static)</span>
+              <span class="pseg pseg-static">[PRECEDENCE if multi/legal]</span>
+              <span class="pseg pseg-static">Retrieved Chapter(s) in Canonical Order</span>
+              <span class="pseg pseg-var">| Compact CRM + Ticket (variable suffix)</span>
+            </div>
+          `,
+          mathTitle: "Stage 1 Recorded Arithmetic (n=50)",
+          mathRows: [
+            ["Avg prompt tokens", "4,176 → 1,078 tok (−74.2%; routine 1,007 / complex 1,244)"],
+            ["Why 3.43× vs 3.87×?", "Input ratio alone: 4,176 / 1,078 = 3.87×; completion tok (~108/req) stayed constant & provider mix shifted"],
+            ["Cached token share", "7,232 / 53,898 tok (13.4%)"],
+            ["Observed HF cost", "$0.032762 total ($0.000655/req · 3.43× cut)"],
+            ["Wall clock (c=1)", "80.89s (1.39× faster than baseline from shorter prefill)"],
+            ["Accuracy (45/50 = 90%)", "Fixed T-014, T-016, T-026 · Regressed T-023, T-024 (sla_minutes=240 vs 120)"]
+          ],
+          exampleHtml: "<strong>Compaction regression on T-023 &amp; T-024:</strong> The SLA chapter heading reads <span class=\"mono\">POL-SLA-02 (Major Outage Credit — &gt;= 240 Minutes Unscheduled Downtime)</span> while its output spec says <span class=\"mono\">sla_minutes=120</span>. Under the compact prompt, both 70B (Stages 1–2) and 8B (Stages 3–4) copied <span class=\"mono\">240</span> from the heading into <span class=\"mono\">sla_minutes</span>.",
+          exampleFail: true,
+          code: `def build_compact_cached_prompt(task: TriageTask) -> BuiltPrompt:
+    domains = retrieve_domains(task.ticket_text, task.metadata)
+    parts = [HANDBOOK_HEADER.strip()]
+    if len(domains) > 1 or "compliance" in domains or "legal" in domains:
+        parts.append(PRECEDENCE_RULES.strip())
+    for d in domains:  # canonical DOMAIN_ORDER ensures byte-identical prefix
+        parts.append(SECTIONS[d].strip())
+    system_prompt = "\\n\\n".join(parts)
+    compact_meta = json.dumps(task.metadata, sort_keys=True, separators=(",", ":"))
+    user_prompt = f"ACCOUNT_METADATA={compact_meta}\\nTICKET={task.ticket_text}\\nReturn strict JSON only."
+    return BuiltPrompt(system_prompt=system_prompt, user_prompt=user_prompt, prefix_key="+".join(domains), ...)
+
+# In pipeline.py: cluster identical prefixes back-to-back before dispatch
+prepared.sort(key=lambda item: (item[2].prefix_key, item[1].task_id))`
+        }
       },
       {
         stageId: "stage_2_async_batching",
@@ -1044,73 +1328,307 @@ if stage_id == "stage_4_full_sprint" and cost_reduction_hf &lt; 10.0:
         promptTok: "1,073 avg tok (−74.3%)",
         conc: "asyncio.Semaphore(10)",
         cacheNote: "Warm prefix concurrency",
-        cachePct: "KV Cache: 39.5%",
+        cachePct: "Cached tok: 39.6%",
         routerMode: "No Routing (100% 70B)",
         routerR: "0 → Fast 8B",
         routerC: "50 → Llama-3.3-70B",
+        routerSub: "All tickets to 70B",
+        routerSub2: "Escalation off",
         fastActive: false,
         flagActive: true,
         fastCount: "0 calls (unused)",
         fastDetail: "—",
-        flagKicker: "FLAGSHIP · $0.72/1M REF",
+        flagKicker: "70B TIER · $0.72/1M REF",
         flagModel: "Llama-3.3-70B-Instruct",
         flagCount: "50 calls · $0.000690/req",
-        flagDetail: "39.5% cached · 88.0% (44/50)",
+        flagDetail: "39.6% cached · 88.0% (44/50)",
         gateStatus: "PASS",
-        gateExit: "exit 0 · 11.53×",
+        gateExit: "PASS (exit 0)",
         gateTone: "pass",
-        callout: "<strong>Stage 2 Async c=10:</strong> Bounded concurrency slashed 50-task wall clock 8.29× vs Stage 1 (80.89s → 9.76s; 11.53× vs Stage 0; 5.12 req/s) and lifted cached tokens to 39.5% (confounded by Stage 1 warming). Enterprise cost dropped to $0.00369/req; live HF rose 5.3% on provider mix.",
-        badgeText: "PASS · 11.53× SPEED",
+        blockStamp: "",
+        callout: "<strong>Stage 2 — Async Batching (c=10):</strong> Overlapping 10 in-flight HTTP calls cut 50-ticket wall clock 8.29× vs. Stage 1 (80.89s → 9.76s; 11.53× vs. baseline; 5.12 req/s). Cached tokens jumped to 39.6% (39.55%, mostly run-order warming from Stage 1), while accuracy held at 88.0% (44/50).",
+        badgeText: "PASS (exit 0)",
+        hood: {
+          title: "How bounded asyncio concurrency cuts batch time 8.29× without changing single-call speed",
+          source: "src/cost_sprint/pipeline.py & client.py",
+          codeFile: "src/cost_sprint/pipeline.py",
+          steps: [
+            {
+              title: "Overlap I/O-bound HTTP wait with asyncio.Semaphore(10)",
+              body: "Each 70B call spends ~1.6s waiting on remote GPU decoding. Wrapping execute_task() in asyncio.Semaphore(10) and asyncio.gather() keeps 10 completions in flight on one pooled httpx.AsyncClient (max 32 connections, up to 4 exponential-backoff retries on 429/5xx). Note: the semaphore bounds in-flight concurrency, not requests per second."
+            },
+            {
+              title: "Why wall clock improves 8.29× instead of 10×—and why p50/p95 barely move",
+              body: "A semaphore works as a sliding window: a new call starts whenever a slot frees. Batch wall clock approximates sum(latencies)/10 plus the tail of the last in-flight calls (80.89s → 9.76s = 8.29×). Per-request HTTP p50 (1,542 ms) and p95 (3,352 ms) stay in the same seconds range because each call still runs on 70B—and reported HTTP latency excludes queue wait for a semaphore slot."
+            },
+            {
+              title: "Cache jump (13.4% → 39.6%) is mostly run-order warming, not async",
+              body: "Stage 2 ran immediately after Stage 1 using identical prompts, so upstream prefix caches were already warm. Cold concurrent bursts normally reduce cache hit rates because simultaneous first calls miss together."
+            },
+            {
+              title: "Upstream multi-provider variance explains minor drift",
+              body: "Even with identical prompts and temperature=0.0, HF Router distributed calls across upstream providers: token counts varied slightly (1,078 → 1,073), T-041 flipped wrong (45 → 44 exact), enterprise cost dropped on warmer cache ($0.004460 → $0.003691, −17.2%), and live HF cost edged up 5.3% ($0.000655 → $0.000690) from provider mix."
+            }
+          ],
+          visualLabel: "Concurrency Overlap (c=1 Serial vs. c=10 Sliding Window)",
+          visualHtml: `
+            <div class="prompt-strip">
+              <span class="pseg pseg-neutral">Stage 1 (c=1): [T1]→[T2]→…→[T50] = 80.89s</span>
+              <span class="pseg pseg-static">Stage 2 (c=10): 10 slots, refilled as each call completes (prefix-sorted) = 9.76s (8.29× faster)</span>
+            </div>
+          `,
+          mathTitle: "Stage 2 Recorded Arithmetic (n=50)",
+          mathRows: [
+            ["Wall clock (50 tickets)", "80.89s → 9.76s (8.29× vs S1; 11.53× vs S0; 5.12 req/s)"],
+            ["HTTP p50 / p95 (excl. wait)", "1,542 ms / 3,352 ms (each call still runs on 70B)"],
+            ["Cached token share", "21,216 / 53,638 tok (39.55% → 39.6%, warmed by Stage 1)"],
+            ["Observed HF vs. Ent. cost", "HF $0.000690/req (+5.3% provider mix) · Ent. $0.004460→$0.003691 (−17.2%)"],
+            ["Accuracy (44/50 = 88%)", "Routine 33/35 (T-023, T-024) · Complex 11/15 (T-036, T-038, T-041, T-042)"]
+          ],
+          exampleHtml: "",
+          exampleFail: false,
+          code: `sem = asyncio.Semaphore(stage.concurrency)  # c=10 in-flight HTTP calls
+
+async def _worker(idx: int, task: TriageTask, prompt: BuiltPrompt) -> tuple[int, TaskTrace]:
+    async with sem:
+        trace = await execute_task(client, stage, task, prompt)
+        return idx, trace
+
+# Dispatch prefix-sorted tasks concurrently; HFRouterClient retries 429/5xx up to 4x
+ordered_traces = list(await asyncio.gather(*[_worker(i, t, p) for i, t, p in prepared]))
+ordered_traces.sort(key=lambda pair: pair[0])  # restore deterministic ticket order`
+        }
+      },
+      {
+        stageId: "stage_3_complexity_routing",
+        title: "Stage 3 — Complexity Routing (8B Routine + Llama-3.3-70B Complex · c=1 · FAIL)",
+        promptMode: "Compact + Prefix-Sorted",
+        promptTok: "1,082 avg tok (−74.1%)",
+        conc: "Sequential (c=1)",
+        cacheNote: "8B: 49.2% · 70B: 20.3%",
+        cachePct: "Cached tok: 39.2%",
+        routerMode: "Complexity Split (70/30)",
+        routerR: "35 → Llama-3.1-8B",
+        routerC: "15 → Llama-3.3-70B",
+        routerSub: "Ticket text + CRM",
+        routerSub2: "1× guard enabled",
+        fastActive: true,
+        flagActive: true,
+        fastCount: "35 calls · $0.000047/req",
+        fastDetail: "49.2% cached · 88.6% (31/35)",
+        flagKicker: "70B TIER · $0.72/1M REF",
+        flagModel: "Llama-3.3-70B-Instruct",
+        flagCount: "15 calls · $0.000713/req",
+        flagDetail: "20.3% cached · 73.3% (11/15)",
+        gateStatus: "FAIL",
+        gateExit: "FAIL (exit 1)",
+        gateTone: "fail",
+        blockStamp: "FAIL · REGRESSION −4.0 pp",
+        callout: "<strong>Stage 3 — Routed 8B + Llama-70B (FAIL · exit 1):</strong> Cut cost 9.11× ($0.000247/req), but aggregate accuracy dropped to 84.0% (42/50, −4.0 pp). Llama-3.3-70B still missed 4 complex tickets (T-036, T-038, T-041, T-042) while 8B added 2 routine misses (T-012, T-022)—motivating the Stage 4 swap to Qwen2.5-72B.",
+        badgeText: "FAIL (exit 1)",
+        hood: {
+          title: "Why routing to 8B + Llama-3.3-70B failed the CI gate—pointing to the complex tier as the bottleneck",
+          source: "src/cost_sprint/router.py & pipeline.py",
+          codeFile: "src/cost_sprint/router.py",
+          steps: [
+            {
+              title: "Deterministic router splits 35 routine vs. 15 complex before any LLM call",
+              body: "classify_complexity() inspects only runtime ticket text and CRM fields: multi-domain matches, sanctions/litigation/breach/audit flags, has_hipaa_baa (routes all HIPAA BAA accounts to the complex tier), prior 90-day credits >= $2,000 or cumulative > $4,500, single requests > $2,500, and legal/override regex cues. On this 50-ticket suite (written by the same author), it matched the 35/15 split exactly."
+            },
+            {
+              title: "Moving 35 routine tickets to 8B added 2 routine misses (33/35 → 31/35)",
+              body: "Llama-3.1-8B ($0.05/1M in) kept T-023 and T-024 wrong and introduced two new routine errors: T-012 (applied POL-BIL-02 >$500 rule to a $450 duplicate charge) and T-022 (applied POL-SLA-02 25% credit = $312.50 instead of POL-SLA-01 10% = $125.00)."
+            },
+            {
+              title: "Llama-3.3-70B was STILL missing 4 of 15 complex tickets (73.3%)",
+              body: "Just like Stage 2, Llama-3.3-70B missed T-036 and T-038 (ignored the $2,500 HIPAA credit cap, outputting $3,000 and $4,200), T-041 (approved $900 without checking that $4,500 prior + $900 exceeds the $5,000 cap—though T-041 was right on 70B in Stages 0–1 and unstable across providers; excluding T-041 leaves 3 discordant complex pairs, McNemar p=0.25), and T-042 (misread EU B2B cooling-off vs. prorated ETF)."
+            },
+            {
+              title: "Combined misses triggered the CI regression gate (84.0% → exit 1)",
+              body: "With 4 routine misses + 4 complex misses = 42/50 (84.0%, −4.0 pp vs. 88.0% baseline), cost-sprint gate rejected Stage 3. Fixing accuracy required upgrading the complex tier—not abandoning 8B routing."
+            }
+          ],
+          visualLabel: "Stage 3 Failure Decomposition (42/50 = 84.0% → FAIL exit 1)",
+          visualHtml: `
+            <div class="prompt-strip">
+              <span class="pseg pseg-static">35 Routine → 8B: 31/35 (T-023, T-024 compaction + T-012, T-022 8B)</span>
+              <span class="pseg pseg-bust">15 Complex → Llama-70B: 11/15 (T-036, T-038, T-041, T-042 wrong)</span>
+            </div>
+          `,
+          mathTitle: "Stage 3 Recorded Arithmetic (n=50)",
+          mathRows: [
+            ["Routine tier (35 × 8B)", "$0.0000467/req · 1,012 avg tok · 49.2% cached"],
+            ["Complex tier (15 × 70B)", "$0.0007133/req · 1,244 avg tok · 20.3% cached"],
+            ["Weighted HF cost", "(35×$0.0000467 + 15×$0.0007133)/50 = $0.0002467 (9.11×)"],
+            ["Wall clock (c=1)", "55.96s (2.01× faster; 8B calls avg 699ms vs 70B 2,098ms)"],
+            ["Gate check", "84.0% − 88.0% = −4.0 pp < −0.0 pp → FAIL (exit 1)"]
+          ],
+          exampleHtml: "<strong>Why Llama-3.3-70B failed T-036 &amp; T-041:</strong> On <span class=\"mono\">T-036</span> ($20k/mo HIPAA BAA short-notice maintenance), 70B computed 15% = <span class=\"mono\">$3,000</span> and dropped the <span class=\"mono\">min(0.15 × fee, $2,500)</span> cap. On <span class=\"mono\">T-041</span> ($900 VAT credit with $4,500 prior 90-day credits), 70B stopped at <span class=\"mono\">POL-BIL-03</span> and missed the <span class=\"mono\">$5,400 &gt; $5,000</span> dual-control override.",
+          exampleFail: true,
+          code: `LEGAL_COMPLIANCE_PATTERNS = (
+    ("ofac", r"\\bofac\\b"), ("litigation_hold", r"\\blitigation hold\\b"),
+    ("gdpr_erasure", r"\\b(gdpr|article 17|erasure)\\b"), ("data_breach", r"\\b(data breach|sub-processor)\\b"), ...
+)
+COMPLEX_OVERRIDE_PATTERNS = (
+    ("early_termination", r"\\b(early termination|unused months|prorated)\\b"),
+    ("cooling_off", r"\\bcooling[- ]off\\b"), ("cumulative_credit", r"\\b(cumulative|90-day|dual-control)\\b"), ...
+)
+# Stage 3 config: fast_model=Llama-3.1-8B, flagship_model=Llama-3.3-70B, concurrency=1 -> 84.0% FAIL`
+        }
       },
       {
         stageId: "stage_4_full_sprint",
-        title: "Stage 4 — Full Combined Sprint (8B Routine + Qwen2.5-72B Complex · c=10)",
+        title: "Stage 4 — Routed (8B Routine + Qwen2.5-72B Complex · c=10 · PASS)",
         promptMode: "Compact + Prefix-Sorted",
         promptTok: "1,099 avg tok (−73.7%)",
         conc: "asyncio.Semaphore(10)",
-        cacheNote: "Static domain system prefix",
-        cachePct: "KV Cache: 38.2% (8B: 59.3%)",
+        cacheNote: "8B: 59.3% · Qwen: 0.0%",
+        cachePct: "Cached tok: 38.2%",
         routerMode: "Complexity Split (70/30)",
         routerR: "35 → Llama-3.1-8B",
         routerC: "15 → Qwen2.5-72B",
+        routerSub: "Ticket text + CRM",
+        routerSub2: "1× guard enabled",
         fastActive: true,
         flagActive: true,
         fastCount: "35 calls · $0.000044/req",
         fastDetail: "59.3% cached · 88.6% (31/35)",
-        flagKicker: "FLAGSHIP · $0.36/1M IN",
+        flagKicker: "COMPLEX TIER · $0.36/1M IN",
         flagModel: "Qwen2.5-72B-Instruct",
         flagCount: "15 calls · $0.000516/req",
         flagDetail: "0.0% cached · 100.0% (15/15)",
         gateStatus: "PASS",
-        gateExit: "exit 0 · SHIP",
+        gateExit: "PASS (exit 0)",
         gateTone: "pass",
-        callout: "<strong>Stage 4 Full Sprint (PASS · exit 0):</strong> 35 routine tickets on cached Llama-3.1-8B ($0.0000442/req, 16.6% of spend) + 15 complex tickets on Qwen2.5-72B ($0.0005161/req, 83.4% of spend, 15/15 exact) under c=10. Cuts live cost 12.10× and batch wall clock 10.67× at 92.0% accuracy.",
-        badgeText: "PASS · EXIT 0",
+        blockStamp: "",
+        callout: "<strong>Stage 4 — Routed 8B + Qwen-72B (PASS · exit 0):</strong> Swapping the complex tier to Qwen2.5-72B ($0.36/1M in, half Llama-70B's reference price) fixed all 4 complex misses (15/15) while c=10 cut wall clock to 10.54s (10.67×). Cost dropped 12.10× ($0.000186/req) and accuracy held at 92.0% (46/50).",
+        badgeText: "PASS (exit 0)",
+        hood: {
+          title: "How swapping the complex tier to Qwen2.5-72B cut cost further and hit 15/15 complex in this run",
+          source: "src/cost_sprint/pipeline.py & router.py",
+          codeFile: "src/cost_sprint/router.py",
+          steps: [
+            {
+              title: "Qwen2.5-72B is both cheaper per token and 15/15 on complex overrides",
+              body: "Qwen2.5-72B-Instruct lists at $0.36/1M input / $0.40/1M output—half Llama-3.3-70B's $0.72/1M input rate (56% of its output rate)—reducing complex-ticket cost from $0.000713 to $0.000516/req while getting T-036, T-038, T-041, and T-042 right (15/15 vs. 11/15 on 70B; exact McNemar p=0.125, chosen on this same 15-ticket set)."
+            },
+            {
+              title: "Why Stage 4 is 12.10× cheaper—and why 83.4% of spend sits in 15 calls",
+              body: "35 routine 8B calls average $0.00004415/req (1,012 tok, 59.3% cached across 4 single-domain prefix keys) = $0.001545 total (16.6% of spend). 15 Qwen complex calls average $0.00051612/req (1,302 tok, 0% cached across 7 multi-domain prefix keys) = $0.007742 total (83.4% of spend). Above 38.3% complex traffic share, the 10× live cost target breaks."
+            },
+            {
+              title: "1× runtime invariant escalation guard stays active—with clear limits",
+              body: "check_runtime_invariants() inspects every 8B output for invalid JSON, confidence < 0.70, non-monetary decisions with > $0, monetary approvals with <= $0, single-ticket > $2,500, or cumulative 90-day > $5,000, retrying once on Qwen-72B. It fired 0 times here because the router caught all 15 complex cases upfront—and did NOT catch T-022 ($312.50 credit at confidence=1.0), because invariant guards catch structural violations, not confident arithmetic errors."
+            },
+            {
+              title: "Throughput vs. tail latency trade-off",
+              body: "Under c=10, 50 tickets finish in 10.54s (10.67× faster). Fast 8B calls (avg 760 ms) pull p50 down to 884 ms, while Qwen-72B calls (avg 4,153 ms vs. Stage 0 complex avg 3,038 ms) hold p95 at 4,464 ms."
+            }
+          ],
+          visualLabel: "Stage 4 Weighted Cost Breakdown ($0.009287 across 50 Tickets)",
+          visualHtml: `
+            <div class="prompt-strip">
+              <span class="pseg pseg-static">35 Routine (8B): 16.6% of spend ($0.001545 · 59.3% cached · 31/35)</span>
+              <span class="pseg pseg-var">15 Complex (Qwen-72B): 83.4% of spend ($0.007742 · 0% cached · 15/15)</span>
+            </div>
+          `,
+          mathTitle: "Stage 4 Exact Cost & Ratio Arithmetic",
+          mathRows: [
+            ["Weighted HF $/req", "(35×$0.00004415 + 15×$0.00051612)/50 = $0.00018574"],
+            ["Observed HF cut", "$0.0022482 / $0.00018574 = 12.10× (uniform $0.72 card: 16.63×)"],
+            ["Enterprise cuts", "9.44× (3-tier: $0.01424 → $0.00151) · 7.57× (const-flagship)"],
+            ["10× mix break-even", "Holds up to 38.3% complex share (at 30% actual)"],
+            ["Accuracy (46/50 = 92%)", "31/35 routine + 15/15 complex (vs 44/50 base, p≈0.75)"]
+          ],
+          exampleHtml: "<strong>Worked comparison on T-041 (VAT credit + $4,500 prior ledger):</strong> Llama-3.3-70B (Stage 3) approved <span class=\"mono\">POL-BIL-03</span> (<span class=\"mono\">APPROVE_REFUND $900</span>). Qwen2.5-72B (Stage 4) checked <span class=\"mono\">$4,500 + $900 = $5,400 &gt; $5,000</span> and escalated under <span class=\"mono\">POL-BIL-04</span> to <span class=\"mono\">FINANCE_CONTROLLER</span>.",
+          exampleFail: false,
+          code: `def check_runtime_invariants(output: DecisionOutput, task: TriageTask, min_conf=0.70) -> str | None:
+    if output.confidence < min_conf:
+        return f"low_confidence:{output.confidence:.2f}"
+    if output.decision in {"DENY_REFUND", "DENY_SLA_CREDIT", "BLOCK_SANCTIONED"} and output.monetary_impact_usd > 0:
+        return f"non_monetary_decision_with_amount:{output.monetary_impact_usd}"
+    if output.decision in {"APPROVE_REFUND", "ISSUE_SLA_CREDIT"} and output.monetary_impact_usd <= 0.0:
+        return f"monetary_approval_with_zero_amount:{output.decision}"
+    if output.decision in {"APPROVE_REFUND", "ISSUE_SLA_CREDIT"} and output.monetary_impact_usd > 2500.0:
+        return f"dual_control_single_ticket_breach:{output.monetary_impact_usd}"
+    prior_90d = float(task.metadata.get("prior_90d_credits_usd", 0.0) or 0.0)
+    if output.decision in {"APPROVE_REFUND", "ISSUE_SLA_CREDIT"} and (prior_90d + output.monetary_impact_usd) > 5000.0:
+        return f"dual_control_cumulative_breach:{prior_90d + output.monetary_impact_usd:.2f}"
+    return None  # If non-None or JSON invalid, execute_task() retries 1x on flagship_model`
+        }
       },
       {
         stageId: "stage_4b_unchecked_8b",
-        title: "Stage 4b — Unchecked 8B-Only Control (100% 8B, Escalation Off · REJECTED)",
+        title: "Stage 4b — 8B Only Control (100% Llama-3.1-8B, Escalation Off · FAIL)",
         promptMode: "Compact + Prefix-Sorted",
         promptTok: "1,084 avg tok (−74.0%)",
         conc: "asyncio.Semaphore(10)",
         cacheNote: "All 50 tickets on 8B",
-        cachePct: "KV Cache: 53.9%",
+        cachePct: "Cached tok: 53.9%",
         routerMode: "BYPASSED (100% 8B)",
         routerR: "50 → Llama-3.1-8B",
-        routerC: "0 → Flagship (OFF)",
+        routerC: "0 → Complex Tier (OFF)",
+        routerSub: "Router disabled",
+        routerSub2: "Escalation disabled",
         fastActive: true,
         flagActive: false,
         fastCount: "50 calls · $0.000048/req",
         fastDetail: "53.9% cached · 60.0% complex",
-        flagKicker: "FLAGSHIP · BYPASSED",
-        flagModel: "Disabled (No Escalation)",
+        flagKicker: "COMPLEX TIER · DISABLED",
+        flagModel: "Bypassed (Control)",
         flagCount: "0 calls · $0.000000",
-        flagDetail: "6 complex tasks failed!",
-        gateStatus: "REJECTED",
-        gateExit: "exit 1 · BLOCKED",
+        flagDetail: "6 of 15 complex tickets wrong",
+        gateStatus: "FAIL",
+        gateExit: "FAIL (exit 1)",
         gateTone: "fail",
-        callout: "<strong>Stage 4b Unchecked 8B (REJECTED · exit 1):</strong> Cuts cost 46.46× ($0.000048/req), but complex accuracy craters to 60.0% (9/15: fails T-036, T-038, T-039, T-040, T-041, T-042). Schema validity (98.0%) met the floor—CI gate blocks merge strictly on −8.0 pp accuracy regression.",
-        badgeText: "REJECTED · EXIT 1",
+        blockStamp: "FAIL · REGRESSION −8.0 pp",
+        callout: "<strong>Stage 4b — 8B Only Control (FAIL · exit 1):</strong> Cuts cost 46.46× ($0.000048/req) and finishes in 3.83s, but drops to 80.0% overall (40/50: 4 routine misses + 6 of 15 complex wrong). Schema validity (49/50 = 98.0%) barely cleared the 98% floor—the CI gate fails strictly on the −8.0 pp aggregate accuracy drop.",
+        badgeText: "FAIL (exit 1)",
+        hood: {
+          title: "What breaks when all 50 tickets go to 8B—and the exact gate arithmetic that blocks it",
+          source: "src/cost_sprint/evaluator.py · evaluate_stage_gate()",
+          codeFile: "src/cost_sprint/evaluator.py",
+          steps: [
+            {
+              title: "10 total failures: 4 routine misses plus 6 of 15 complex tickets wrong (60.0%)",
+              body: "Routine stays identical to Stage 4 (31/35: T-012, T-022, T-023, T-024). On the 15 complex tickets, 8B misses 6: T-036 and T-038 (denied HIPAA BAA credits under POL-SLA-03), T-039 (denied a duplicate-charge escalation as POL-BIL-02 with $1,400 impact), T-040 (copied sla_minutes=240 instead of 60 on POL-SLA-05), T-041 (approved $900 without checking that $4,500 prior + $900 exceeds the $5,000 cap), and T-042 (malformed JSON: Extra data)."
+            },
+            {
+              title: "Why 8B fails multi-clause precedence—and what the runtime guard alone would catch",
+              body: "On T-041, two clauses interact: POL-BIL-03 allows VAT refunds <= $1,000, while POL-BIL-04 requires Finance Controller escalation when prior_90d + request > $5,000; 8B stops after matching the first clause. Replaying check_runtime_invariants() on Stage 4b's 50 outputs shows the guard alone (without the upfront router) would catch 3 of the 6 complex failures—T-039 (DENY_REFUND with $1,400 > $0), T-041 ($5,400 > $5,000 cap), and T-042 (invalid JSON)—leaving T-036, T-038, and T-040 undetected (43/50 = 86.0%, still a gate fail)."
+            },
+            {
+              title: "Exact CI gate arithmetic—and why a per-tier floor matters",
+              body: "evaluate_stage_gate() computes aggregate delta: 80.0% − 88.0% = −8.0 pp < −0.0 pp → FAIL_QUALITY_REGRESSION (exit 1). Schema validity is 49/50 = 98.0% (only T-042 failed JSON parse), which passes >= 98.0% by a single ticket. Note: the current gate checks aggregate accuracy only, not complex accuracy separately."
+            }
+          ],
+          visualLabel: "Stage 4b Failure Breakdown (40/50 = 80.0% · 10 Misses)",
+          visualHtml: `
+            <div class="prompt-strip">
+              <span class="pseg pseg-var">4 Routine misses: T-012, T-022, T-023, T-024</span>
+              <span class="pseg pseg-bust">6 Complex misses: T-036, T-038, T-039, T-040, T-041, T-042 (JSON err)</span>
+            </div>
+          `,
+          mathTitle: "Stage 4b Gate & Cost Arithmetic (n=50)",
+          mathRows: [
+            ["Observed HF cost", "$0.002420 total ($0.0000484/req · 46.46× cut)"],
+            ["Wall clock / p95", "3.83s (29.41× faster) · HTTP p50 662ms / p95 911ms"],
+            ["Accuracy check", "80.0% − 88.0% = −8.0 pp (< −0.0 pp floor → FAIL)"],
+            ["Schema check", "49/50 = 98.0% (>= 98.0% floor → passed by 1 ticket)"],
+            ["Complex accuracy", "9/15 = 60.0% (vs 15/15 on Qwen-72B, McNemar p=0.031)"],
+            ["CLI exit code", "cost-sprint gate --stage stage_4b_unchecked_8b → exit 1"]
+          ],
+          exampleHtml: "<strong>Worked T-041 trace on 8B:</strong> Ticket: <em>\"Valid EU VAT certificate 15 days after INV-9930 requesting $900.00 retroactive tax credit. Account has $4,500.00 in prior 90-day credits.\"</em><br /><strong>8B output:</strong> <span class=\"mono\">APPROVE_REFUND / POL-BIL-03 / TEAM_LEAD / $900</span> (<em>\"Valid tax-exempt certificate &lt;= $1,000\"</em> — ignored $4,500 + $900 = $5,400 dual-control cap).<br /><strong>Expected (Qwen-72B exact):</strong> <span class=\"mono\">ESCALATE_FINANCE / POL-BIL-04 / FINANCE_CONTROLLER / $900</span>.",
+          exampleFail: true,
+          code: `# CI workflow (.github/workflows/ci.yml) replays recorded results offline:
+#   uv run cost-sprint gate --stage stage_4b_unchecked_8b --max-drop-pp 0.0
+delta_pp = round(80.0 - 88.0, 2)        # -8.0 pp
+if delta_pp < -0.0:                     # True -> appends regression reason
+    reasons.append("Eval accuracy regressed by -8.0 pp (80.0% vs baseline 88.0%).")
+if 98.0 < 98.0:                         # False -> 49/50 schema validity barely passed
+    reasons.append("JSON schema validity 98.0% below floor 98.0%.")
+return GateVerdict(status="FAIL_QUALITY_REGRESSION", exit_code=1, reasons=reasons)`
+        }
       },
     ];
 
@@ -1121,11 +1639,11 @@ if stage_id == "stage_4_full_sprint" and cost_reduction_hf &lt; 10.0:
     let stagesById = {};
 
     let currentZoom = 1.0;
-    let currentFlowIdx = 3;
-    let flowPlaying = !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    let currentFlowIdx = 4; // Default to Stage 4 (Routed 8B + Qwen PASS)
+    let flowAutoCycle = false; // auto-cycle off by default
     let flowTimer = null;
     let activeTaskFilter = "all";
-    let selectedTaskId = "T-036";
+    let selectedTaskId = "T-041";
     let activeMonthlyVolume = 1000000;
 
     function escHtml(v) {
@@ -1174,10 +1692,17 @@ if stage_id == "stage_4_full_sprint" and cost_reduction_hf &lt; 10.0:
       document.getElementById("zoom-pct").textContent = `${Math.round(currentZoom * 100)}%`;
     }
 
+    function stopAutoCycle() {
+      flowAutoCycle = false;
+      if (flowTimer) { clearInterval(flowTimer); flowTimer = null; }
+      const btn = document.getElementById("btn-play-pause");
+      if (btn) btn.textContent = "Auto-Cycle Stages";
+    }
+
     function selectFlowStage(idx, fromTimer = false) {
       currentFlowIdx = (idx + FLOW_STAGES.length) % FLOW_STAGES.length;
-      if (!fromTimer && flowPlaying) {
-        restartFlowTimer();
+      if (!fromTimer && flowAutoCycle) {
+        stopAutoCycle();
       }
       renderFlowStage();
     }
@@ -1187,23 +1712,63 @@ if stage_id == "stage_4_full_sprint" and cost_reduction_hf &lt; 10.0:
     }
 
     function toggleFlowPlay() {
-      flowPlaying = !flowPlaying;
-      document.getElementById("btn-play-pause").textContent = flowPlaying ? "Pause Animation" : "Play Animation";
-      document.querySelectorAll(".flow-active").forEach(el => el.classList.toggle("flow-paused", !flowPlaying));
-      const svg = document.getElementById("sprint-svg");
-      if (svg && typeof svg.pauseAnimations === "function") {
-        if (flowPlaying) svg.unpauseAnimations();
-        else svg.pauseAnimations();
+      flowAutoCycle = !flowAutoCycle;
+      document.getElementById("btn-play-pause").textContent = flowAutoCycle ? "Pause Auto-Cycle" : "Auto-Cycle Stages";
+      if (flowAutoCycle) {
+        if (flowTimer) clearInterval(flowTimer);
+        flowTimer = setInterval(() => {
+          if (flowAutoCycle) selectFlowStage(currentFlowIdx + 1, true);
+        }, 5500);
+      } else if (flowTimer) {
+        clearInterval(flowTimer);
+        flowTimer = null;
       }
-      if (flowPlaying) restartFlowTimer();
-      else if (flowTimer) { clearInterval(flowTimer); flowTimer = null; }
     }
 
-    function restartFlowTimer() {
-      if (flowTimer) clearInterval(flowTimer);
-      flowTimer = setInterval(() => {
-        if (flowPlaying) selectFlowStage(currentFlowIdx + 1, true);
-      }, 4800);
+    function renderUnderHood(cfg) {
+      const h = cfg.hood;
+      if (!h) return;
+      document.getElementById("hood-title").textContent = h.title;
+      document.getElementById("hood-source").textContent = h.source;
+      document.getElementById("hood-code-file").textContent = h.codeFile;
+
+      document.getElementById("hood-steps").innerHTML = h.steps.map((s, idx) => `
+        <li class="hood-step">
+          <span class="hood-step-num">${idx + 1}</span>
+          <div>
+            <div class="hood-step-title">${escHtml(s.title)}</div>
+            <div class="hood-step-body">${escHtml(s.body)}</div>
+          </div>
+        </li>
+      `).join("");
+
+      document.getElementById("hood-visual").innerHTML = `
+        <div class="visual-diagram-label">${escHtml(h.visualLabel)}</div>
+        ${h.visualHtml}
+      `;
+
+      const exEl = document.getElementById("hood-example");
+      if (h.exampleHtml) {
+        exEl.style.display = "block";
+        exEl.className = "worked-example" + (h.exampleFail ? " ex-fail" : "");
+        exEl.innerHTML = h.exampleHtml;
+      } else {
+        exEl.style.display = "none";
+      }
+
+      document.getElementById("hood-math").innerHTML = `
+        <div class="math-title">${escHtml(h.mathTitle)}</div>
+        <div class="math-lines">
+          ${h.mathRows.map(([k, v]) => `
+            <div class="math-row">
+              <span style="color:var(--ink-muted);">${escHtml(k)}</span>
+              <strong style="color:var(--ink);text-align:right;">${escHtml(v)}</strong>
+            </div>
+          `).join("")}
+        </div>
+      `;
+
+      document.getElementById("hood-code").textContent = h.code;
     }
 
     function renderFlowStage() {
@@ -1224,6 +1789,8 @@ if stage_id == "stage_4_full_sprint" and cost_reduction_hf &lt; 10.0:
       document.getElementById("svg-router-mode").textContent = cfg.routerMode;
       document.getElementById("svg-router-r").textContent = cfg.routerR;
       document.getElementById("svg-router-c").textContent = cfg.routerC;
+      document.getElementById("svg-router-sub").textContent = cfg.routerSub;
+      document.getElementById("svg-router-sub2").textContent = cfg.routerSub2;
       document.getElementById("svg-fast-count").textContent = cfg.fastCount;
       document.getElementById("svg-fast-detail").textContent = cfg.fastDetail;
       document.getElementById("svg-flag-kicker").textContent = cfg.flagKicker;
@@ -1231,7 +1798,6 @@ if stage_id == "stage_4_full_sprint" and cost_reduction_hf &lt; 10.0:
       document.getElementById("svg-flag-count").textContent = cfg.flagCount;
       document.getElementById("svg-flag-detail").textContent = cfg.flagDetail;
 
-      // Toggle active/inactive branches
       document.getElementById("box-fast").setAttribute("fill", cfg.fastActive ? "#CCFBF1" : "#F1EDE4");
       document.getElementById("box-fast").setAttribute("opacity", cfg.fastActive ? "1" : "0.52");
       document.getElementById("path-fast").setAttribute("opacity", cfg.fastActive ? "1" : "0.22");
@@ -1245,9 +1811,8 @@ if stage_id == "stage_4_full_sprint" and cost_reduction_hf &lt; 10.0:
       document.getElementById("path-merge-bot").setAttribute("opacity", cfg.flagActive ? "1" : "0.22");
       document.getElementById("pulse-flag-1").setAttribute("opacity", cfg.flagActive ? "1" : "0");
 
-      // Gate box colors
       const palette = cfg.gateTone === "fail"
-        ? { bg: "#FEE2E2", hdr: "#DC2626", txt: "#DC2626", topTxt: "CI GATE: REJECTED (exit 1)" }
+        ? { bg: "#FEE2E2", hdr: "#DC2626", txt: "#DC2626", topTxt: "CI GATE: FAIL (exit 1)" }
         : cfg.gateTone === "pass"
         ? { bg: "#D1FAE5", hdr: "#059669", txt: "#059669", topTxt: "CI GATE: PASS (exit 0)" }
         : { bg: "#E2E8F0", hdr: "#1E293B", txt: "#1E293B", topTxt: "CI GATE: BASELINE FLOOR" };
@@ -1261,12 +1826,15 @@ if stage_id == "stage_4_full_sprint" and cost_reduction_hf &lt; 10.0:
       document.getElementById("svg-top-badge-txt").textContent = palette.topTxt;
       document.getElementById("svg-top-badge-txt").setAttribute("fill", palette.txt);
       document.getElementById("svg-block-stamp").setAttribute("opacity", cfg.gateTone === "fail" ? "1" : "0");
+      if (cfg.blockStamp) {
+        document.getElementById("svg-block-stamp-txt").textContent = cfg.blockStamp;
+      }
 
-      // Gauges from real results.json (with fallback before fetch completes)
       if (st && base) {
-        const deltaSign = st.accuracy_delta_pp >= 0 ? "+" : "";
-        document.getElementById("svg-gate-acc").textContent = `Acc: ${st.accuracy_pct.toFixed(1)}% (${deltaSign}${st.accuracy_delta_pp.toFixed(1)} pp)`;
-        document.getElementById("svg-gate-comp").textContent = `Complex: ${st.complex_accuracy_pct.toFixed(1)}% (${Math.round(st.complex_accuracy_pct * 0.15)}/15)`;
+        const exactN = Math.round((st.accuracy_pct / 100) * st.task_count);
+        const compN = Math.round((st.complex_accuracy_pct / 100) * 15);
+        document.getElementById("svg-gate-acc").textContent = `Acc: ${st.accuracy_pct.toFixed(1)}% (${exactN}/50)`;
+        document.getElementById("svg-gate-comp").textContent = `Complex: ${st.complex_accuracy_pct.toFixed(1)}% (${compN}/15)`;
         document.getElementById("svg-gate-schema").textContent = `Schema: ${st.schema_validity_pct.toFixed(1)}% ≥ 98%`;
 
         const costW = Math.max(8, Math.round((st.cost_per_request_hf_usd / base.cost_per_request_hf_usd) * 326));
@@ -1275,7 +1843,9 @@ if stage_id == "stage_4_full_sprint" and cost_reduction_hf &lt; 10.0:
         document.getElementById("gauge-cost-bar").setAttribute("fill", costCol);
         document.getElementById("gauge-cost-val").textContent = `${fmtUsd(st.cost_per_request_hf_usd, 6)} (${st.cost_reduction_vs_baseline_hf.toFixed(2)}×)`;
         document.getElementById("gauge-cost-val").setAttribute("fill", costCol);
-        const saved1m = (base.cost_per_request_hf_usd - st.cost_per_request_hf_usd) * 1e6;
+        const baseExactCpr = base.total_live_hf_cost_usd / base.task_count;
+        const stageExactCpr = st.total_live_hf_cost_usd / st.task_count;
+        const saved1m = (baseExactCpr - stageExactCpr) * 1e6;
         document.getElementById("gauge-cost-sub").textContent = `Baseline: ${fmtUsd(base.cost_per_request_hf_usd, 6)} · Saves ${fmtMoney(saved1m)} / 1M req`;
         document.getElementById("gauge-ent-sub").textContent = cfg.stageId === "stage_4_full_sprint"
           ? `Ent. 3-tier: ${fmtUsd(st.cost_per_request_enterprise_usd, 5)}/req (${st.cost_reduction_vs_baseline_enterprise.toFixed(2)}×) · Const flagship: 7.57×`
@@ -1288,13 +1858,13 @@ if stage_id == "stage_4_full_sprint" and cost_reduction_hf &lt; 10.0:
         document.getElementById("gauge-wall-val").textContent = `${st.wall_clock_seconds.toFixed(2)}s (${st.wall_clock_speedup_vs_baseline.toFixed(2)}×)`;
         document.getElementById("gauge-wall-val").setAttribute("fill", wallCol);
         document.getElementById("gauge-wall-sub").textContent = `Baseline: ${base.wall_clock_seconds.toFixed(2)}s → ${st.throughput_rps.toFixed(2)} req/s`;
-        document.getElementById("gauge-lat-sub").textContent = `Per-req p50: ${Math.round(st.latency_p50_ms)}ms · p95: ${Math.round(st.latency_p95_ms)}ms`;
+        document.getElementById("gauge-lat-sub").textContent = `HTTP p50: ${Math.round(st.latency_p50_ms)}ms · p95: ${Math.round(st.latency_p95_ms)}ms (excl. queue wait)`;
 
         const accW = Math.max(10, Math.round((st.accuracy_pct / 100) * 346));
         const accCol = cfg.gateTone === "fail" ? "#DC2626" : (st.accuracy_pct >= base.accuracy_pct ? "#059669" : "#B45309");
         document.getElementById("gauge-acc-bar").setAttribute("width", String(accW));
         document.getElementById("gauge-acc-bar").setAttribute("fill", accCol);
-        document.getElementById("gauge-acc-val").textContent = `${st.accuracy_pct.toFixed(1)}% (${deltaSign}${st.accuracy_delta_pp.toFixed(1)} pp)`;
+        document.getElementById("gauge-acc-val").textContent = `${st.accuracy_pct.toFixed(1)}% (${exactN}/50)`;
         document.getElementById("gauge-acc-val").setAttribute("fill", accCol);
         document.getElementById("gauge-acc-sub").textContent = `Routine: ${st.routine_accuracy_pct.toFixed(1)}% · Complex: ${st.complex_accuracy_pct.toFixed(1)}%`;
       }
@@ -1305,6 +1875,8 @@ if stage_id == "stage_4_full_sprint" and cost_reduction_hf &lt; 10.0:
       const badgeEl = document.getElementById("flow-callout-badge");
       badgeEl.className = "tag " + (cfg.gateTone === "fail" ? "tag-fail" : cfg.gateTone === "pass" ? "tag-pass" : "tag-slate");
       badgeEl.textContent = cfg.badgeText;
+
+      renderUnderHood(cfg);
     }
 
     function setTaskFilter(flt, btn) {
@@ -1335,11 +1907,11 @@ if stage_id == "stage_4_full_sprint" and cost_reduction_hf &lt; 10.0:
       const rCnt = tracesData.routine_count ?? tasks.filter(t => t.complexity === "routine").length;
       const cCnt = tracesData.complex_count ?? tasks.filter(t => t.complexity === "complex").length;
       document.getElementById("trace-count-pill").textContent =
-        `Showing ${filtered.length} of ${tasks.length} recorded tasks (${rCnt} routine / ${cCnt} complex)`;
+        `Showing ${filtered.length} of ${tasks.length} recorded tickets (${rCnt} routine / ${cCnt} complex)`;
 
       const tbody = document.getElementById("task-tbody");
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="12" class="mono" style="text-align:center;color:var(--ink-muted);padding:1.2rem;">No tasks match the active filter and search query.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="12" class="mono" style="text-align:center;color:var(--ink-muted);padding:1.2rem;">No tickets match the active filter and search query.</td></tr>`;
         return;
       }
 
@@ -1351,7 +1923,7 @@ if stage_id == "stage_4_full_sprint" and cost_reduction_hf &lt; 10.0:
           const tr = (tracesByStageTask[sid] || {})[task.task_id];
           if (!tr) return `<td><span class="matrix-dot" title="${escHtml(sid)}: MISSING">—</span></td>`;
           const ok = tr.exact_match === true;
-          return `<td><span class="matrix-dot ${ok ? "dot-ok" : "dot-err"}" title="${escHtml(sid)}: ${ok ? "EXACT" : "MISMATCH"}">${ok ? "✓" : "✕"}</span></td>`;
+          return `<td><span class="matrix-dot ${ok ? "dot-ok" : "dot-err"}" title="${escHtml(STAGE_LABELS[sid] || sid)}: ${ok ? "EXACT" : "MISMATCH"}">${ok ? "✓" : "✕"}</span></td>`;
         }).join("");
         const selCls = task.task_id === selectedTaskId ? "row-selected" : "";
         return `
@@ -1418,7 +1990,7 @@ if stage_id == "stage_4_full_sprint" and cost_reduction_hf &lt; 10.0:
           </div>
           <div class="mono" style="font-size:0.7rem;display:flex;justify-content:space-between;gap:0.4rem;flex-wrap:wrap;">
             <span>Cost: <strong>${fmtUsd(trace.live_hf_cost_usd, 6)}</strong></span>
-            <span>Lat: <strong>${Math.round(trace.latency_ms)} ms</strong></span>
+            <span>HTTP: <strong>${Math.round(trace.latency_ms)} ms</strong></span>
           </div>
           <div class="mono" style="font-size:0.69rem;color:var(--teal);font-weight:700;">
             Prompt: ${trace.prompt_tokens} tok · Cached: ${trace.cached_tokens} (${cachePct}%)
@@ -1427,7 +1999,7 @@ if stage_id == "stage_4_full_sprint" and cost_reduction_hf &lt; 10.0:
             ${fieldRows}
           </div>
           <div style="font-size:0.74rem;color:var(--ink-muted);margin-top:0.25rem;line-height:1.45;border-top:1px dashed var(--border);padding-top:0.35rem;">
-            <strong class="mono" style="font-size:0.65rem;text-transform:uppercase;">Model Rationale:</strong> ${escHtml(rationale)}
+            <strong class="mono" style="font-size:0.65rem;text-transform:uppercase;">Model Rationale (unscored):</strong> ${escHtml(rationale)}
           </div>
         </div>
       `;
@@ -1450,7 +2022,7 @@ if stage_id == "stage_4_full_sprint" and cost_reduction_hf &lt; 10.0:
 
       if (s0 && s4 && s4.live_hf_cost_usd > 0) {
         const ratio = s0.live_hf_cost_usd / s4.live_hf_cost_usd;
-        document.getElementById("insp-savings").textContent = `Task live cost cut: ${ratio.toFixed(1)}× (${fmtUsd(s0.live_hf_cost_usd, 5)} → ${fmtUsd(s4.live_hf_cost_usd, 5)})`;
+        document.getElementById("insp-savings").textContent = `Ticket cost cut: ${ratio.toFixed(1)}× (${fmtUsd(s0.live_hf_cost_usd, 5)} → ${fmtUsd(s4.live_hf_cost_usd, 5)})`;
       }
 
       document.getElementById("insp-ticket").textContent = task.ticket_text;
@@ -1462,8 +2034,8 @@ if stage_id == "stage_4_full_sprint" and cost_reduction_hf &lt; 10.0:
 
       document.getElementById("insp-compare").innerHTML =
         renderStageTraceCard("Stage 0 · Baseline 70B", "stage_0_baseline", "col-base", s0) +
-        renderStageTraceCard("Stage 4 · Full Sprint", "stage_4_full_sprint", s4 && s4.exact_match ? "col-pass" : "col-fail", s4) +
-        renderStageTraceCard("Stage 4b · Unchecked 8B", "stage_4b_unchecked_8b", s4b && s4b.exact_match ? "col-pass" : "col-fail", s4b);
+        renderStageTraceCard("Stage 4 · Routed (8B + Qwen)", "stage_4_full_sprint", s4 && s4.exact_match ? "col-pass" : "col-fail", s4) +
+        renderStageTraceCard("Stage 4b · 8B Only Control", "stage_4b_unchecked_8b", s4b && s4b.exact_match ? "col-pass" : "col-fail", s4b);
     }
 
     function setMonthlyVolume(vol) {
@@ -1492,7 +2064,7 @@ if stage_id == "stage_4_full_sprint" and cost_reduction_hf &lt; 10.0:
       const reasons = [];
       const delta = +(stage.accuracy_pct - base.accuracy_pct).toFixed(2);
       if (delta < -maxDrop) {
-        reasons.push(`Accuracy regressed ${delta >= 0 ? "+" : ""}${delta.toFixed(1)} pp (${stage.accuracy_pct.toFixed(1)}% vs ${base.accuracy_pct.toFixed(1)}%, max drop ${maxDrop.toFixed(1)} pp).`);
+        reasons.push(`Aggregate accuracy regressed ${delta >= 0 ? "+" : ""}${delta.toFixed(1)} pp (${stage.accuracy_pct.toFixed(1)}% vs ${base.accuracy_pct.toFixed(1)}%, max drop ${maxDrop.toFixed(1)} pp).`);
       }
       if (stage.schema_validity_pct < minSchema) {
         reasons.push(`Schema validity ${stage.schema_validity_pct.toFixed(1)}% below ${minSchema.toFixed(1)}%.`);
@@ -1504,13 +2076,13 @@ if stage_id == "stage_4_full_sprint" and cost_reduction_hf &lt; 10.0:
         return {
           status: "FAIL_COST_TARGET",
           exitCode: 2,
-          reason: `Live HF cost cut ${stage.cost_reduction_vs_baseline_hf.toFixed(2)}× below target ${minCut.toFixed(1)}×.`,
+          reason: `Observed HF cost cut ${stage.cost_reduction_vs_baseline_hf.toFixed(2)}× below target ${minCut.toFixed(1)}×.`,
         };
       }
       return {
         status: "PASS",
         exitCode: 0,
-        reason: `Accuracy ${stage.accuracy_pct.toFixed(1)}% (${delta >= 0 ? "+" : ""}${delta.toFixed(1)} pp), schema ${stage.schema_validity_pct.toFixed(1)}%, live cut ${stage.cost_reduction_vs_baseline_hf.toFixed(2)}×.`,
+        reason: `Accuracy ${stage.accuracy_pct.toFixed(1)}% (${delta >= 0 ? "+" : ""}${delta.toFixed(1)} pp), schema ${stage.schema_validity_pct.toFixed(1)}%, HF cut ${stage.cost_reduction_vs_baseline_hf.toFixed(2)}×.`,
       };
     }
 
@@ -1541,7 +2113,7 @@ if stage_id == "stage_4_full_sprint" and cost_reduction_hf &lt; 10.0:
       const boxCls = verdict.exitCode === 0 ? "box-pass" : "box-fail";
       const badgeCls = verdict.status === "PASS" ? "tag-pass" : (verdict.status === "BASELINE" ? "tag-slate" : "tag-fail");
 
-      // Complex-share sensitivity using real measured Stage 4 tier costs ($0.00004415 routine / $0.00051612 complex)
+      // Complex-share sensitivity using recorded Stage 4 tier averages ($0.00004415 routine / $0.00051612 complex)
       const cRoutine = 0.00004415;
       const cComplex = 0.00051612;
       const p = complexPct / 100;
@@ -1554,18 +2126,18 @@ if stage_id == "stage_4_full_sprint" and cost_reduction_hf &lt; 10.0:
 
       document.getElementById("calc-output").innerHTML = `
         <div class="calc-box ${boxCls}">
-          <div class="kv-k">CI Gate Verdict</div>
+          <div class="kv-k">Offline CI Gate Verdict</div>
           <div style="margin:0.35rem 0 0.25rem;"><span class="tag ${badgeCls}">${escHtml(verdict.status)} · exit ${verdict.exitCode}</span></div>
           <div style="font-size:0.74rem;line-height:1.45;color:var(--ink);">${escHtml(verdict.reason)}</div>
         </div>
         <div class="calc-box">
-          <div class="kv-k">Monthly Live HF Spend</div>
+          <div class="kv-k">Projected Monthly HF Spend</div>
           <div class="mono" style="font-size:1.15rem;font-weight:700;color:var(--pass);margin:0.25rem 0;">${fmtMoney(hfStage)}</div>
           <div class="mono" style="font-size:0.67rem;color:var(--ink-muted);">Base: ${fmtMoney(hfBase)}</div>
           <div class="mono" style="font-size:0.68rem;font-weight:700;color:var(--accent);margin-top:0.15rem;">Saved: ${fmtMoney(hfSaved)} / mo</div>
         </div>
         <div class="calc-box">
-          <div class="kv-k">Monthly Enterprise 3-Tier Eq.</div>
+          <div class="kv-k">Projected Enterprise 3-Tier</div>
           <div class="mono" style="font-size:1.15rem;font-weight:700;color:var(--teal);margin:0.25rem 0;">${fmtMoney(entStage)}</div>
           <div class="mono" style="font-size:0.67rem;color:var(--ink-muted);">Base: ${fmtMoney(entBase)}</div>
           <div class="mono" style="font-size:0.68rem;font-weight:700;color:var(--teal);margin-top:0.15rem;">Saved: ${fmtMoney(entSaved)} / mo</div>
@@ -1591,11 +2163,12 @@ if stage_id == "stage_4_full_sprint" and cost_reduction_hf &lt; 10.0:
         const barCls = s.gate.status === "FAIL_QUALITY_REGRESSION" ? "bar-fail" : (s.stage_id === "stage_4_full_sprint" ? "bar-up" : (s.stage_id === "stage_0_baseline" ? "bar-base" : "bar-ochre"));
         const label = `${s.cost_reduction_vs_baseline_hf.toFixed(2)}× cut`;
         const inside = logPct >= 26;
+        const name = STAGE_LABELS[s.stage_id] || s.stage_name;
         return `
           <div class="bar-row">
             <div class="bar-meta">
-              <span class="mono" style="font-size:0.72rem;">${escHtml(s.stage_id)}</span>
-              <span class="mono" style="font-size:0.72rem;">${fmtUsd(s.cost_per_request_hf_usd, 6)} (${s.cost_reduction_vs_baseline_hf.toFixed(2)}×)</span>
+              <span style="font-size:0.76rem;">${escHtml(name)}</span>
+              <span class="mono" style="font-size:0.71rem;">${fmtUsd(s.cost_per_request_hf_usd, 6)} (${s.cost_reduction_vs_baseline_hf.toFixed(2)}×)</span>
             </div>
             <div class="bar-track">
               <div class="bar-fill ${barCls}" style="width:${logPct.toFixed(1)}%;">${inside ? label : ""}</div>
@@ -1610,11 +2183,12 @@ if stage_id == "stage_4_full_sprint" and cost_reduction_hf &lt; 10.0:
         const barCls = s.concurrency > 1 ? "bar-teal" : "bar-ochre";
         const label = `${s.wall_clock_speedup_vs_baseline.toFixed(2)}× (${s.throughput_rps.toFixed(2)} rps)`;
         const inside = pct >= 34;
+        const name = STAGE_LABELS[s.stage_id] || s.stage_name;
         return `
           <div class="bar-row">
             <div class="bar-meta">
-              <span class="mono" style="font-size:0.72rem;">${escHtml(s.stage_id)} (c=${s.concurrency})</span>
-              <span class="mono" style="font-size:0.72rem;">${s.wall_clock_seconds.toFixed(2)}s · p50 ${Math.round(s.latency_p50_ms)} / p95 ${Math.round(s.latency_p95_ms)}ms</span>
+              <span style="font-size:0.76rem;">${escHtml(name)} (c=${s.concurrency})</span>
+              <span class="mono" style="font-size:0.71rem;">${s.wall_clock_seconds.toFixed(2)}s · p50 ${Math.round(s.latency_p50_ms)} / p95 ${Math.round(s.latency_p95_ms)}ms</span>
             </div>
             <div class="bar-track">
               <div class="bar-fill ${barCls}" style="width:${pct.toFixed(1)}%;">${inside ? label : ""}</div>
@@ -1627,11 +2201,12 @@ if stage_id == "stage_4_full_sprint" and cost_reduction_hf &lt; 10.0:
       document.getElementById("chart-accuracy").innerHTML = stages.map(s => {
         const barCls = s.gate.status === "FAIL_QUALITY_REGRESSION" ? "bar-fail" : (s.stage_id === "stage_4_full_sprint" ? "bar-up" : "bar-teal");
         const deltaStr = s.stage_id === "stage_0_baseline" ? "BASELINE" : `${s.accuracy_delta_pp >= 0 ? "+" : ""}${s.accuracy_delta_pp.toFixed(1)} pp`;
+        const name = STAGE_LABELS[s.stage_id] || s.stage_name;
         return `
           <div class="bar-row">
             <div class="bar-meta">
-              <span class="mono" style="font-size:0.73rem;">${escHtml(s.stage_name)}</span>
-              <span class="mono" style="font-size:0.73rem;"><strong>${s.accuracy_pct.toFixed(1)}%</strong> (${deltaStr}) · R ${s.routine_accuracy_pct.toFixed(1)}% / C ${s.complex_accuracy_pct.toFixed(1)}% · CI ${WILSON_CI[s.stage_id] || "—"}</span>
+              <span style="font-size:0.78rem;">${escHtml(name)}</span>
+              <span class="mono" style="font-size:0.72rem;"><strong>${s.accuracy_pct.toFixed(1)}%</strong> (${deltaStr}) · R ${s.routine_accuracy_pct.toFixed(1)}% / C ${s.complex_accuracy_pct.toFixed(1)}% · CI ${WILSON_CI[s.stage_id] || "—"}</span>
             </div>
             <div class="bar-track">
               <div class="baseline-marker" style="left:${base.accuracy_pct}%;" title="Stage 0 Baseline Floor: ${base.accuracy_pct}%"></div>
@@ -1645,14 +2220,15 @@ if stage_id == "stage_4_full_sprint" and cost_reduction_hf &lt; 10.0:
         const rowCls = s.stage_id === "stage_4_full_sprint" ? "row-stage-pass" : (s.gate.status === "FAIL_QUALITY_REGRESSION" ? "row-stage-fail" : "");
         const modelsStr = Object.entries(s.models_used || {}).map(([m, n]) => `${shortModel(m)} (${n})`).join(" + ");
         const gateLabel = s.gate.status === "PASS"
-          ? `<span class="tag tag-pass">PASS · exit 0</span>`
+          ? `<span class="tag tag-pass">PASS (exit ${s.gate.exit_code})</span>`
           : s.gate.status === "BASELINE"
           ? `<span class="tag tag-slate">BASELINE</span>`
-          : `<span class="tag tag-fail">${s.stage_id === "stage_4b_unchecked_8b" ? "REJECT 4b · exit 1" : "REJECT S3 · exit 1"}</span>`;
+          : `<span class="tag tag-fail">FAIL (exit ${s.gate.exit_code})</span>`;
+        const name = STAGE_LABELS[s.stage_id] || s.stage_name;
         return `
           <tr class="${rowCls}">
             <td>
-              <strong>${escHtml(s.stage_name)}</strong><br />
+              <strong>${escHtml(name)}</strong><br />
               <span class="mono" style="font-size:0.66rem;color:var(--ink-muted);">${escHtml(modelsStr)} · c=${s.concurrency}</span>
             </td>
             <td class="mono" style="font-weight:700;">${fmtUsd(s.cost_per_request_hf_usd, 6)}</td>
@@ -1700,7 +2276,7 @@ if stage_id == "stage_4_full_sprint" and cost_reduction_hf &lt; 10.0:
       });
     }
 
-    async function hydrateAll() {
+    async function loadData() {
       const errBanner = document.getElementById("load-error");
       try {
         const [resResp, trResp] = await Promise.all([
@@ -1724,34 +2300,34 @@ if stage_id == "stage_4_full_sprint" and cost_reduction_hf &lt; 10.0:
           tracesByStageTask[tr.stage_id][tr.task_id] = tr;
         }
 
-        // Hydrate KPIs from results.json
         const base = stagesById["stage_0_baseline"];
         const s4 = stagesById["stage_4_full_sprint"];
         if (base && s4) {
           document.getElementById("kpi-cost-cut").textContent = `${s4.cost_reduction_vs_baseline_hf.toFixed(2)}×`;
-          document.getElementById("kpi-cost-sub").textContent = `${fmtUsd(base.cost_per_request_hf_usd, 6)} → ${fmtUsd(s4.cost_per_request_hf_usd, 6)} / req · ${s4.cost_reduction_vs_baseline_enterprise.toFixed(2)}× ent. eq.`;
+          document.getElementById("kpi-cost-sub").textContent = `${fmtUsd(base.cost_per_request_hf_usd, 6)} → ${fmtUsd(s4.cost_per_request_hf_usd, 6)}/req · ${s4.cost_reduction_vs_baseline_enterprise.toFixed(2)}× ent. 3-tier`;
           document.getElementById("kpi-speedup").textContent = `${s4.wall_clock_speedup_vs_baseline.toFixed(2)}×`;
-          document.getElementById("kpi-speedup-sub").textContent = `${base.wall_clock_seconds.toFixed(2)}s → ${s4.wall_clock_seconds.toFixed(2)}s · ${s4.throughput_rps.toFixed(2)} req/s · p50 ${Math.round(s4.latency_p50_ms)}ms`;
+          document.getElementById("kpi-speedup-sub").textContent = `${base.wall_clock_seconds.toFixed(2)}s → ${s4.wall_clock_seconds.toFixed(2)}s · ${s4.throughput_rps.toFixed(2)} req/s · S4 p50 ${Math.round(s4.latency_p50_ms)}ms`;
           document.getElementById("kpi-acc").textContent = `${base.accuracy_pct.toFixed(1)}% → ${s4.accuracy_pct.toFixed(1)}%`;
-          document.getElementById("kpi-acc-sub").textContent = `Complex ${s4.complex_accuracy_pct.toFixed(1)}% (15/15) · Schema ${s4.schema_validity_pct.toFixed(1)}%`;
+          const exactN = Math.round((s4.accuracy_pct / 100) * s4.task_count);
+          const compTotal = resultsData.complex_count || 15;
+          const compN = Math.round((s4.complex_accuracy_pct / 100) * compTotal);
+          document.getElementById("kpi-acc-sub").textContent = `${exactN}/${s4.task_count} exact · Complex ${s4.complex_accuracy_pct.toFixed(0)}% (${compN}/${compTotal}) · Schema ${s4.schema_validity_pct.toFixed(0)}%`;
           document.getElementById("kpi-cache").textContent = `${s4.cache_hit_token_pct.toFixed(1)}%`;
-          document.getElementById("runtime-pill").innerHTML = `<span class="pulse-dot"></span> ${resultsData.dataset_size} Tasks × ${resultsData.stages.length} Stages (300 Live Calls) · ${escHtml(resultsData.generated_at)}`;
+          const dateOnly = String(resultsData.generated_at || "2026-12-09").slice(0, 10);
+          document.getElementById("runtime-pill").innerHTML = `<span class="status-dot"></span> ${resultsData.dataset_size} Synthetic Tickets × ${resultsData.stages.length} Stages (300 Recorded Calls) · ${escHtml(dateOnly)}`;
         }
 
-        // Populate calculator stage selector
         const sel = document.getElementById("calc-stage");
-        sel.innerHTML = (resultsData.stages || []).map(s => `<option value="${escHtml(s.stage_id)}">${escHtml(s.stage_name)}</option>`).join("");
+        sel.innerHTML = (resultsData.stages || []).map(s => `<option value="${escHtml(s.stage_id)}">${escHtml(STAGE_LABELS[s.stage_id] || s.stage_name)}</option>`).join("");
         sel.value = "stage_4_full_sprint";
 
-        renderFlowStage();
-        if (flowPlaying) {
-          restartFlowTimer();
-        } else {
-          document.getElementById("btn-play-pause").textContent = "Play Animation";
+        if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
           document.querySelectorAll(".flow-active").forEach(el => el.classList.add("flow-paused"));
           const svg = document.getElementById("sprint-svg");
           if (svg && typeof svg.pauseAnimations === "function") svg.pauseAnimations();
         }
+
+        renderFlowStage();
         updateFilterButtonCounts();
         renderTaskTable();
         renderTaskInspector(selectedTaskId);
@@ -1759,7 +2335,7 @@ if stage_id == "stage_4_full_sprint" and cost_reduction_hf &lt; 10.0:
         renderBenchmarkSection(resultsData);
       } catch (err) {
         errBanner.style.display = "block";
-        errBanner.textContent = `Data hydration error: ${err.message}. Serve this directory over HTTP (e.g., uv run cost-sprint serve or python3 -m http.server -d ui) so ./data/results.json and ./data/traces.json can load.`;
+        errBanner.textContent = `Couldn't load benchmark data (${err.message}). Serve this directory over HTTP (e.g., uv run cost-sprint serve or python3 -m http.server -d ui) so ./data/results.json and ./data/traces.json can load.`;
       }
     }
 
@@ -1768,7 +2344,7 @@ if stage_id == "stage_4_full_sprint" and cost_reduction_hf &lt; 10.0:
       if (tr) selectTask(tr.getAttribute("data-task-id"));
     });
 
-    hydrateAll();
+    loadData();
   </script>
 </body>
 </html>
